@@ -688,6 +688,30 @@ window.__logoFallback = function(img){
     .ff-crossover .box .n{font-size:18px;}
     .settle-person{padding:12px 13px;}
   }
+
+  /* Thikaana Scraping */
+  .sc-engine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f7f8fb;border:1px solid var(--border);font-size:13.5px;}
+  .sc-engine.ok{background:var(--success-soft);border-color:#c9ecd5;}
+  .sc-engine.off{background:var(--warn-soft);border-color:#f3dcb4;justify-content:space-between;}
+  .sc-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent-soft);border-top-color:var(--accent);animation:scspin .8s linear infinite;flex:0 0 auto;}
+  @keyframes scspin{to{transform:rotate(360deg);}}
+  .sc-job{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);margin-top:10px;word-break:break-all;}
+  .sc-row{cursor:pointer;} .sc-row:hover td{background:#fafbff;}
+  .sc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .sc-actions select{width:auto;} .sc-actions a.btn{text-decoration:none;display:inline-flex;align-items:center;}
+  .sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;} .sc-grid>.card{margin-bottom:0;} .sc-grid{margin-bottom:16px;}
+  @media (max-width:900px){ .sc-grid{grid-template-columns:1fr;} }
+  .sc-big .pill{font-size:15px;padding:6px 14px;}
+  .sc-bar{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:13px;margin:7px 0;}
+  .sc-bar div{height:8px;background:#eef0f5;border-radius:6px;overflow:hidden;} .sc-bar i{display:block;height:100%;border-radius:6px;}
+  .sc-bar b{text-align:right;}
+  .sc-kv{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:13.5px;word-break:break-word;}
+  .sc-kv>span{color:var(--muted);}
+  .sc-group{margin:16px 0 4px;}
+  .sc-finding{padding:12px 0;border-top:1px solid var(--border);}
+  .sc-f-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+  .sc-f-body{margin:4px 0;font-size:13.5px;}
+  .sc-pass{margin:0;padding-left:18px;font-size:13.5px;} .sc-pass li{margin-bottom:6px;}
 </style>
 </head>
 <body>
@@ -762,6 +786,7 @@ const ICONS = {
   expenses:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 8h5a2 2 0 0 1 0 4H9m0 0h6m-6 0-1 4 8-4"/></svg>',
   meetings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v3M15 2v3"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h5"/></svg>',
   footfall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg>',
+  scraping:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><path d="M10 3a11 11 0 0 1 0 14"/><path d="M10 3a11 11 0 0 0 0 14"/><path d="m21 21-5.2-5.2"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
   outreach:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>',
   employees:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -1284,7 +1309,7 @@ const TECHNICAL_CATEGORIES = ["Technical Issue","Website Issue","Domain / Hostin
 const TICKET_PRIORITIES = ["Low","Medium","High","Urgent"];
 const TICKET_STATUSES = ["New","Assigned","In Progress","Waiting for Client","Resolved","Closed"];
 
-const KEYS = ["clients","clientUsers","tickets","meetings","vault","expenses","audit","employees","customRoles","outreachProspects","outreachLog","outreachCustomSubjects","outreachTemplates","leadgenLeads","leadgenSearchRuns","leadgenCache","staffNotifSeen","settlements"];
+const KEYS = ["clients","clientUsers","tickets","meetings","vault","expenses","audit","employees","customRoles","outreachProspects","outreachLog","outreachCustomSubjects","outreachTemplates","leadgenLeads","leadgenSearchRuns","leadgenCache","scrapingAudits","scrapingHidden","staffNotifSeen","settlements"];
 const SEED_VERSION = "7";
 
 /* ---------------- Data layer: in-memory cache, localStorage mirror, Supabase sync ----------------
@@ -1767,6 +1792,7 @@ function buildSidebar(){
       <a href="#/footfall" class="nav-item nav-sub" data-tab="footfall" onclick="return navClick(event,'footfall')"><span class="ic">${ICONS.footfall}</span> Footfall</a>
       <a href="#/outreach" class="nav-item nav-sub" data-tab="outreach" onclick="return navClick(event,'outreach')"><span class="ic">${ICONS.outreach}</span> Outreach</a>
       <a href="#/leadgen" class="nav-item nav-sub" data-tab="leadgen" onclick="return navClick(event,'leadgen')"><span class="ic">${ICONS.search}</span> Lead Gen</a>
+      <a href="#/scraping" class="nav-item nav-sub" data-tab="scraping" onclick="return navClick(event,'scraping')"><span class="ic">${ICONS.scraping}</span> Scraping</a>
       <a href="#/employees" class="nav-item" data-tab="employees" onclick="return navClick(event,'employees')"><span class="ic">${ICONS.employees}</span> Employees</a>
       <a href="#/history" class="nav-item" data-tab="history" onclick="return navClick(event,'history')"><span class="ic">${ICONS.history}</span> History</a>
       <a href="#/settings" class="nav-item" data-tab="settings" onclick="return navClick(event,'settings')"><span class="ic">${ICONS.settings}</span> Settings</a>
@@ -1921,7 +1947,7 @@ function goToTicketsFiltered(filter){ pendingTicketFilter = filter; goToTab("tic
 function goToClientsFiltered(status){ pendingClientFilter = status; goToTab("clients"); }
 function render(){
   const s = getSession();
-  const empRenderers = { dashboard:renderDashboard, clients:renderClients, tickets:renderTickets, vault:renderVault, expenses:renderExpenses, meetings:renderMeetings, footfall:renderFootfall, outreach:renderOutreach, leadgen:renderLeadGen, employees:renderEmployees, history:renderHistory, settings:renderSettings };
+  const empRenderers = { dashboard:renderDashboard, clients:renderClients, tickets:renderTickets, vault:renderVault, expenses:renderExpenses, meetings:renderMeetings, footfall:renderFootfall, outreach:renderOutreach, leadgen:renderLeadGen, scraping:renderScraping, employees:renderEmployees, history:renderHistory, settings:renderSettings };
   const clientRenderers = { cdashboard:renderClientDashboard, cwebsite:renderClientWebsite, "cwebsite-manage":renderManageWebsite, crequests:renderClientRequests, craise:renderClientRaise, cpackage:renderClientPackage, cusers:renderClientUsers, chistory:renderClientHistory, cprofile:renderClientOwnProfile };
   const map = s.type==="employee" ? empRenderers : clientRenderers;
   (map[currentTab]||map[Object.keys(map)[0]])();
@@ -4177,7 +4203,7 @@ function leadgenTableRowsHtml(leads){
             <td>${escapeHtml(l.address||"—")}</td>
             <td>${escapeHtml(l.phone||"—")}</td>
             <td>${escapeHtml(l.category||"—")}</td>
-            <td>${l.website?`<a href="${escapeAttr(/^https?:\/\//i.test(l.website)?l.website:"https://"+l.website)}" target="_blank" rel="noreferrer">website</a>`:`<span style="color:var(--muted);">no website</span>`}<br>${l.email?`<a href="mailto:${escapeAttr(l.email)}">${escapeHtml(l.email)}</a>`:l.emailStatus==="blocked"?`<span style="color:var(--muted);">couldn't check</span>`:l.website?`<span style="color:var(--muted);">no email found</span>`:`<span style="color:var(--muted);">—</span>`}</td>
+            <td>${l.website?`<a href="${escapeAttr(/^https?:\/\//i.test(l.website)?l.website:"https://"+l.website)}" target="_blank" rel="noreferrer">website</a> · <a href="#/scraping" onclick="return scrapeFromLeadGen(this.dataset.url)" data-url="${escapeAttr(l.website)}" title="Run a Thikaana Scraping audit on this website">audit</a>`:`<span style="color:var(--muted);">no website</span>`}<br>${l.email?`<a href="mailto:${escapeAttr(l.email)}">${escapeHtml(l.email)}</a>`:l.emailStatus==="blocked"?`<span style="color:var(--muted);">couldn't check</span>`:l.website?`<span style="color:var(--muted);">no email found</span>`:`<span style="color:var(--muted);">—</span>`}</td>
             <td><select onchange="leadgenSetStatus('${escapeAttr(l.id)}', this.value)">${Object.entries(LEADGEN_STATUS_LABEL).map(([v,lbl])=>`<option value="${v}" ${v===l.status?"selected":""}>${lbl}</option>`).join("")}</select>${l.contactedBy?`<div class="outreach-hint">by ${escapeHtml(employeeName(l.contactedBy))}</div>`:""}</td>
             <td>${l.email?`<button class="icon-btn" onclick="leadgenSendToOutreach('${escapeAttr(l.id)}')" title="Open in Outreach and email this lead">→ Outreach</button>`:`<span style="color:var(--muted);">N/A</span>`}</td>
             <td><button class="icon-btn" onclick="leadgenRemove('${escapeAttr(l.id)}')">Remove</button></td>
@@ -4189,6 +4215,368 @@ function leadgenRefreshTable(){
   const countEl = document.getElementById("lg-result-count");
   if(countEl) countEl.textContent = leadgenFilteredLeads().length + " shown";
 }
+/* ================= Thikaana Scraping =================
+   Website audits. The crawling runs in the local engine (thikaana-scraping folder → start.bat,
+   http://localhost:5190) on whichever PC starts the audit. This tab queues audits, shows results,
+   and keeps a compact copy of every finished audit in the shared "scrapingAudits" key, so all of
+   us see every audited lead. Screenshots + the printable client report stay on the PC that ran it. */
+const SCRAPE_ENGINE = "http://localhost:5190";
+const SCRAPE_STATUSES = ["New","Reviewed","Sent to Outreach","Contacted","Replied","Won","Lost","Not a fit"];
+const SCRAPE_SEV = { high:["red","High"], medium:["orange","Medium"], low:["gray","Low"] };
+let scrapeEngine = null;          // null = not checked yet, false = offline, object = /api/health
+let scrapeLastCheck = 0;
+let scrapeLocalIds = new Set();   // audits stored on THIS PC's engine (report + screenshots available)
+let scrapeJobs = [];              // this PC's queued/running audits
+let scrapeFailed = [];            // recent failures on this PC
+let scrapePollTimer = null;
+let scrapeView = null;            // audit id open in detail view
+let scrapeUrlDraft = "";
+let scrapeLighthouse = true;
+let scrapeAutoStart = false;
+let scrapeIndustries = [];
+let scrapeSearch = "", scrapeOppFilter = "", scrapeStatusFilter = "";
+
+async function scrapeApi(path, opts){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r = await fetch(SCRAPE_ENGINE + path, Object.assign({ headers:{ "Content-Type":"application/json" }, signal:ctl.signal }, opts||{}));
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error || ("Engine error " + r.status));
+    return j;
+  } finally { clearTimeout(t); }
+}
+function scrapeGetAudits(){ return loadKey("scrapingAudits") || []; }
+function scrapeCompact(a){
+  const r = a.result;
+  return {
+    id: a.id, url: r.url, domain: r.domain, company: r.company, by: a.by || currentActorName(), at: r.auditedAt || a.finishedAt,
+    industry: r.industry, platform: r.platform || [], analytics: r.analytics || [],
+    scores: r.scores, overall: r.overall, opportunity: r.opportunity, oppLabel: r.oppLabel, redesign: !!r.redesignRecommended,
+    lighthouse: r.lighthouse ? { scores: r.lighthouse.scores, lcp: r.lighthouse.metrics.lcp, pageWeight: r.lighthouse.metrics.pageWeight } : null,
+    findings: r.findings.map(f => ({ severity:f.severity, category:f.category, title:f.title, evidence:(f.evidence||"").slice(0,300), why:f.why, recommendation:f.recommendation, service:f.service })),
+    passes: r.passes.map(p => ({ category:p.category, label:p.label, evidence:String(p.evidence||"").slice(0,120) })),
+    contacts: {
+      emails: r.contacts.emails.map(e=>e.value), phones: r.contacts.phones.map(p=>p.value), whatsapp: r.contacts.whatsapp.map(w=>w.value),
+      socials: r.contacts.socials.map(s=>({ network:s.network, url:s.url })), addresses: r.contacts.addresses, contactPage: r.contacts.contactPage
+    },
+    services: r.services.slice(0,8).map(s=>({ service:s.service, priority:s.priority, reasons:s.reasons })),
+    product: r.product || null, outreach: r.outreach, pagesChecked: (r.pagesChecked||[]).length, durationSec: r.durationSec || null
+  };
+}
+function scrapeUpsert(rec){
+  const list = scrapeGetAudits();
+  const i = list.findIndex(x=>x.id===rec.id);
+  if(i>=0){ rec.status = list[i].status; rec.notes = list[i].notes; rec.prospectId = list[i].prospectId; list[i] = rec; }
+  else { rec.status = "New"; rec.notes = ""; list.unshift(rec); }
+  saveKey("scrapingAudits", list.slice(0, 200));
+}
+
+async function scrapeCheckEngine(){
+  scrapeLastCheck = Date.now();
+  try{
+    const h = await scrapeApi("/api/health");
+    const list = await scrapeApi("/api/audits");
+    scrapeEngine = h;
+    scrapeLocalIds = new Set(list.filter(a=>a.status==="done").map(a=>a.id));
+    scrapeJobs = list.filter(a=>a.status==="queued" || a.status==="running");
+    scrapeFailed = list.filter(a=>a.status==="failed" && Date.now() - new Date(a.createdAt).getTime() < 3600e3).slice(0,3);
+    // Pull in audits finished on this PC that the team list doesn't have yet
+    // (e.g. finished while Ops was closed, or run from the engine's own page).
+    const have = new Set(scrapeGetAudits().map(a=>a.id));
+    const hidden = new Set(loadKey("scrapingHidden") || []);
+    for(const a of list.filter(a=>a.status==="done" && !have.has(a.id) && !hidden.has(a.id)).slice(0,20)){
+      try{ scrapeUpsert(scrapeCompact(await scrapeApi("/api/audit/"+a.id))); }catch(e){}
+    }
+    if(!scrapeIndustries.length) scrapeIndustries = await scrapeApi("/api/industries").catch(()=>[]);
+    if(scrapeJobs.length) scrapeStartPolling();
+  }catch(e){
+    scrapeEngine = false; scrapeJobs = []; scrapeLocalIds = new Set();
+  }
+}
+
+function scrapeStartPolling(){
+  if(scrapePollTimer) return;
+  scrapePollTimer = setInterval(async ()=>{
+    if(currentTab!=="scraping" || !scrapeJobs.length){ clearInterval(scrapePollTimer); scrapePollTimer = null; return; }
+    let finished = false;
+    for(const j of scrapeJobs.slice()){
+      try{
+        const a = await scrapeApi("/api/audit/"+j.id);
+        Object.assign(j, a);
+        if(a.status==="done"){
+          scrapeUpsert(scrapeCompact(a)); scrapeLocalIds.add(a.id); finished = true;
+          wmToast("Audit finished: " + (a.result.company || a.url));
+          logAudit("Website audited","Scraping", (a.result.company||a.url) + " — " + a.result.findings.length + " findings", null, null, null, (getSession()||{}).actingAs);
+        } else if(a.status==="failed"){ scrapeFailed.unshift(a); finished = true; wmToast("Audit failed: " + (a.error||a.url), "error"); }
+      }catch(e){ scrapeEngine = false; finished = true; }
+    }
+    scrapeJobs = scrapeJobs.filter(j=>j.status==="queued" || j.status==="running");
+    if(finished) renderScraping(); else scrapeRenderJobs();
+  }, 2500);
+}
+
+function scrapeFromLeadGen(url){
+  scrapeUrlDraft = url || ""; scrapeAutoStart = true; scrapeView = null;
+  goToTab("scraping");
+  return false;
+}
+
+async function scrapeStart(){
+  const raw = (document.getElementById("sc-urls") || {}).value || scrapeUrlDraft;
+  const urls = raw.split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
+  if(!urls.length){ wmToast("Enter a website address.","error"); return; }
+  if(urls.length > 10){ wmToast("Up to 10 websites at a time, please.","error"); return; }
+  if(!scrapeEngine){ wmToast("The scraping engine isn't running on this PC.","error"); return; }
+  const btn = document.getElementById("sc-start"); if(btn){ btn.disabled = true; btn.textContent = "Queuing…"; }
+  let ok = 0;
+  for(const u of urls){
+    try{
+      const a = await scrapeApi("/api/audit", { method:"POST", body: JSON.stringify({ url:u, by: currentActorName(), lighthouse: scrapeLighthouse }) });
+      scrapeJobs.push(a); ok++;
+    }catch(e){ wmToast(u + ": " + e.message, "error"); }
+  }
+  if(ok){ scrapeUrlDraft = ""; wmToast(ok===1 ? "Audit started — usually 1–3 minutes." : ok + " audits queued — they run one after another."); }
+  scrapeStartPolling();
+  renderScraping();
+}
+
+function scrapeRenderJobs(){
+  const el = document.getElementById("sc-jobs"); if(!el) return;
+  el.innerHTML = scrapeJobsHtml();
+}
+function scrapeJobsHtml(){
+  const jobs = scrapeJobs.map(j => `
+    <div class="sc-job"><span class="sc-spin"></span><div><b>${escapeHtml(j.url)}</b><div class="outreach-hint">${j.status==="queued" ? "Waiting in queue" + (j.position ? " (#" + j.position + ")" : "") : escapeHtml(j.progress||"Working…")}</div></div></div>`).join("");
+  const fails = scrapeFailed.map(j => `
+    <div class="sc-job sc-fail"><span class="pill red">Failed</span><div><b>${escapeHtml(j.url)}</b><div class="outreach-hint">${escapeHtml(j.error||"")}</div></div></div>`).join("");
+  return jobs + fails;
+}
+
+function scrapeOppPill(a){
+  const cls = a.oppLabel==="HIGH" ? "red" : a.oppLabel==="MEDIUM" ? "orange" : "gray";
+  return `<span class="pill ${cls}" title="Opportunity score — how much there is to improve (internal only)">${escapeHtml(a.oppLabel||"—")} · ${a.opportunity ?? "—"}</span>`;
+}
+function scrapeFiltered(){
+  const q = scrapeSearch.toLowerCase().trim();
+  return scrapeGetAudits().filter(a =>
+    (!q || [a.company,a.domain,a.industry&&a.industry.name,a.by,(a.contacts.emails||[]).join(" "),(a.contacts.phones||[]).join(" ")].join(" ").toLowerCase().includes(q)) &&
+    (!scrapeOppFilter || a.oppLabel===scrapeOppFilter) &&
+    (!scrapeStatusFilter || a.status===scrapeStatusFilter));
+}
+function scrapeRowsHtml(list){
+  if(!list.length) return `<tr><td colspan="7" class="empty-row">No audits yet. Enter a website above to run the first one.</td></tr>`;
+  return list.map(a => {
+    const high = a.findings.filter(f=>f.severity==="high").length;
+    const email = (a.contacts.emails||[])[0], phone = (a.contacts.phones||[])[0];
+    return `<tr class="sc-row" onclick="if(!event.target.closest('select,a,button')) scrapeOpen('${escapeAttr(a.id)}')">
+      <td><b>${escapeHtml(a.company)}</b><div class="outreach-hint"><a href="${escapeAttr(a.url)}" target="_blank" rel="noreferrer">${escapeHtml(a.domain)}</a></div></td>
+      <td>${escapeHtml(a.industry ? a.industry.name : "—")}</td>
+      <td>${scrapeOppPill(a)}</td>
+      <td>${high ? `<span class="pill red">${high} high</span> ` : ""}<span class="outreach-hint">${a.findings.length} total</span></td>
+      <td>${email ? `<a href="mailto:${escapeAttr(email)}">${escapeHtml(email)}</a>` : `<span style="color:var(--muted);">no email</span>`}${phone ? `<div class="outreach-hint">${escapeHtml(phone)}</div>` : ""}</td>
+      <td><select onchange="scrapeSetStatus('${escapeAttr(a.id)}', this.value)">${SCRAPE_STATUSES.map(s=>`<option ${s===a.status?"selected":""}>${s}</option>`).join("")}</select></td>
+      <td><span class="outreach-hint">${escapeHtml(a.by||"")}<br>${fmtDateTime(a.at)}</span></td>
+    </tr>`;
+  }).join("");
+}
+function scrapeRefreshTable(){
+  const list = scrapeFiltered();
+  const tb = document.getElementById("sc-tbody"); if(tb) tb.innerHTML = scrapeRowsHtml(list);
+  const c = document.getElementById("sc-count"); if(c) c.textContent = list.length + " shown";
+}
+function scrapeSetStatus(id, status){
+  const list = scrapeGetAudits(); const a = list.find(x=>x.id===id); if(!a) return;
+  a.status = status; saveKey("scrapingAudits", list);
+}
+function scrapeOpen(id){ scrapeView = id; renderScraping(); window.scrollTo(0,0); }
+function scrapeBack(){ scrapeView = null; renderScraping(); }
+
+function renderScraping(){
+  if(currentTab!=="scraping") return;
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab==="scraping"));
+  if(Date.now() - scrapeLastCheck > 10000){
+    scrapeCheckEngine().then(()=>{
+      if(currentTab!=="scraping") return;
+      if(scrapeAutoStart && scrapeEngine && scrapeUrlDraft){ scrapeAutoStart = false; scrapeStart(); return; }
+      scrapeAutoStart = false;
+      renderScraping();
+    });
+  }
+  if(scrapeView){ const a = scrapeGetAudits().find(x=>x.id===scrapeView); if(a) return scrapeRenderDetail(a); scrapeView = null; }
+
+  const list = scrapeFiltered();
+  const engineCard = scrapeEngine===null
+    ? `<div class="sc-engine"><span class="sc-spin"></span> Looking for the scraping engine on this PC…</div>`
+    : scrapeEngine
+      ? `<div class="sc-engine ok"><span class="status-dot"></span><b>Engine running on this PC</b><span class="outreach-hint">v${escapeHtml(scrapeEngine.version||"")}${scrapeEngine.chrome ? "" : " · Chrome not found!"}</span></div>`
+      : `<div class="sc-engine off"><div><b>The scraping engine isn't running on this PC.</b>
+           <div class="outreach-hint">Open the <b>thikaana-scraping</b> folder and double-click <b>start.bat</b>. Keep that black window open while auditing, then click Retry. (First time only: it needs Node.js from nodejs.org and Google Chrome.) Everyone's past audits are still listed below.</div></div>
+           <button class="btn secondary small" onclick="scrapeLastCheck=0;scrapeEngine=null;renderScraping();">Retry</button></div>`;
+
+  document.getElementById("main-content").innerHTML = `
+    <div class="topbar"><div><h2>Thikaana Scraping</h2><p>Give it any website. It checks the site the way a customer and Google would, compares it with what websites in that industry usually have, lists what's missing, and finds the contact details. Then send the lead to Outreach.</p></div></div>
+    <div class="card">
+      ${engineCard}
+      <div class="field" style="margin-top:14px;"><label>Website(s) to audit — one per line, up to 10</label>
+        <textarea id="sc-urls" rows="2" placeholder="e.g. abcdental.com" oninput="scrapeUrlDraft=this.value" ${scrapeEngine?"":"disabled"}>${escapeHtml(scrapeUrlDraft)}</textarea></div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <button class="btn" id="sc-start" onclick="scrapeStart()" ${scrapeEngine?"":"disabled"}>Audit website</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;margin:0;"><input type="checkbox" style="width:auto;" ${scrapeLighthouse?"checked":""} onchange="scrapeLighthouse=this.checked"> Include Google speed test (adds about a minute)</label>
+      </div>
+      <div id="sc-jobs">${scrapeJobsHtml()}</div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" class="grow" style="min-width:220px;" placeholder="Search business, domain, industry, email…" value="${escapeAttr(scrapeSearch)}" oninput="scrapeSearch=this.value;scrapeRefreshTable();">
+        <div><label style="font-size:13px;">Opportunity: </label><select onchange="scrapeOppFilter=this.value;scrapeRefreshTable();">
+          <option value="">All</option>${["HIGH","MEDIUM","LOW"].map(x=>`<option ${scrapeOppFilter===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div><label style="font-size:13px;">Status: </label><select onchange="scrapeStatusFilter=this.value;scrapeRefreshTable();">
+          <option value="">All</option>${SCRAPE_STATUSES.map(x=>`<option ${scrapeStatusFilter===x?"selected":""}>${x}</option>`).join("")}</select></div>
+        <span class="outreach-hint" id="sc-count" style="margin-left:auto;">${list.length} shown</span>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Business</th><th>Industry</th><th>Opportunity</th><th>Findings</th><th>Contact</th><th>Status</th><th>Audited</th></tr></thead>
+        <tbody id="sc-tbody">${scrapeRowsHtml(list)}</tbody></table></div>
+    </div>`;
+  if(scrapeJobs.length) scrapeStartPolling();
+}
+
+function scrapeRenderDetail(a){
+  const local = scrapeLocalIds.has(a.id);
+  const groups = ["high","medium","low"].map(sev => [sev, a.findings.filter(f=>f.severity===sev)]).filter(([,fs])=>fs.length);
+  const bar = (label, v) => `<div class="sc-bar"><span>${escapeHtml(label)}</span><div><i style="width:${Math.max(3,v)}%;background:${v>=80?"var(--success)":v>=55?"#d97706":"var(--danger)"}"></i></div><b>${v}</b></div>`;
+  const c = a.contacts;
+  const lh = a.lighthouse;
+  document.getElementById("main-content").innerHTML = `
+    <div class="topbar"><div>
+      <a href="#/scraping" class="back-link" onclick="scrapeBack();return false;">← All audits</a>
+      <h2>${escapeHtml(a.company)}</h2>
+      <p><a href="${escapeAttr(a.url)}" target="_blank" rel="noreferrer">${escapeHtml(a.domain)}</a> · ${escapeHtml(a.industry.name)} · audited by ${escapeHtml(a.by||"")} on ${fmtDateTime(a.at)}${a.platform.length ? " · built with " + escapeHtml(a.platform.join(", ")) : ""}</p>
+    </div></div>
+    <div class="card sc-actions">
+      ${local ? `<a class="btn" href="${SCRAPE_ENGINE}/report/${escapeAttr(a.id)}" target="_blank" rel="noopener">Open client report</a>`
+              : `<button class="btn" disabled title="The report and screenshots are stored on the PC that ran this audit (${escapeAttr(a.by||"")}). Re-audit to get it on this PC.">Client report (on ${escapeHtml(a.by||"other")}'s PC)</button>`}
+      <button class="btn secondary" onclick="scrapeSendToOutreach('${escapeAttr(a.id)}')">→ Send to Outreach</button>
+      <button class="btn secondary" onclick="scrapeCopyEmail('${escapeAttr(a.id)}')">Copy email draft</button>
+      <button class="btn secondary" ${scrapeEngine?"":"disabled"} data-url="${escapeAttr(a.url)}" onclick="scrapeUrlDraft=this.dataset.url;scrapeView=null;scrapeStart();">Re-audit</button>
+      <select onchange="scrapeSetStatus('${escapeAttr(a.id)}', this.value)" title="Lead status">${SCRAPE_STATUSES.map(s=>`<option ${s===a.status?"selected":""}>${s}</option>`).join("")}</select>
+      <button class="btn secondary small" style="margin-left:auto;" onclick="scrapeDelete('${escapeAttr(a.id)}')">Delete</button>
+    </div>
+
+    <div class="sc-grid">
+      <div class="card">
+        <h3>Opportunity</h3>
+        <div class="sc-big">${scrapeOppPill(a)}</div>
+        <p class="outreach-hint" style="margin:6px 0 14px;">${a.findings.filter(f=>f.severity==="high").length} high · ${a.findings.filter(f=>f.severity==="medium").length} medium · ${a.findings.filter(f=>f.severity==="low").length} low findings across ${a.pagesChecked} page(s).${a.redesign ? " <b>Full redesign recommended.</b>" : ""}</p>
+        ${Object.entries(a.scores).map(([k,v])=>bar(k,v)).join("")}
+        ${lh ? `<p class="outreach-hint" style="margin-top:12px;">Google Lighthouse (mobile): speed ${lh.scores.performance ?? "—"} · SEO ${lh.scores.seo ?? "—"} · accessibility ${lh.scores.accessibility ?? "—"} · best practices ${lh.scores.bestPractices ?? "—"}${lh.lcp ? " · main content loads in " + escapeHtml(lh.lcp) : ""}</p>` : `<p class="outreach-hint" style="margin-top:12px;">Speed test was skipped for this audit.</p>`}
+      </div>
+      <div class="card">
+        <h3>Contact details found</h3>
+        ${!c.emails.length && !c.phones.length && !c.whatsapp.length ? `<p class="outreach-hint">No contact details are published on the site.</p>` : ""}
+        ${c.emails.length ? `<div class="sc-kv"><span>Email</span><div>${c.emails.map(e=>`<a href="mailto:${escapeAttr(e)}">${escapeHtml(e)}</a>`).join("<br>")}</div></div>` : ""}
+        ${c.phones.length ? `<div class="sc-kv"><span>Phone</span><div>${c.phones.map(p=>`<a href="tel:${escapeAttr(p.replace(/[^\d+]/g,""))}">${escapeHtml(p)}</a>`).join("<br>")}</div></div>` : ""}
+        ${c.whatsapp.length ? `<div class="sc-kv"><span>WhatsApp</span><div>${c.whatsapp.map(w=>/^\+?\d/.test(w)?`<a href="https://wa.me/${escapeAttr(w.replace(/\D/g,""))}" target="_blank" rel="noreferrer">${escapeHtml(w)}</a>`:escapeHtml(w)).join("<br>")}</div></div>` : ""}
+        ${c.socials.length ? `<div class="sc-kv"><span>Social</span><div>${c.socials.map(s=>`<a href="${escapeAttr(s.url)}" target="_blank" rel="noreferrer">${escapeHtml(s.network)}</a>`).join(" · ")}</div></div>` : ""}
+        ${c.addresses.length ? `<div class="sc-kv"><span>Address</span><div>${c.addresses.map(escapeHtml).join("<br>")}</div></div>` : ""}
+        ${c.contactPage ? `<div class="sc-kv"><span>Contact page</span><div><a href="${escapeAttr(c.contactPage)}" target="_blank" rel="noreferrer">open</a></div></div>` : ""}
+        <h3 style="margin-top:18px;">Industry</h3>
+        <p style="margin:0;"><b>${escapeHtml(a.industry.name)}</b> <span class="pill gray">${escapeHtml(a.industry.confidence)}</span></p>
+        ${a.industry.evidence && a.industry.evidence.length ? `<p class="outreach-hint" style="margin:4px 0 0;">Based on ${escapeHtml(a.industry.evidence.slice(0,5).join(", "))}</p>` : ""}
+        ${local && scrapeIndustries.length ? `<div class="field" style="margin-top:10px;"><label>Wrong industry? Re-check against:</label><select onchange="scrapeReanalyze('${escapeAttr(a.id)}', this.value)"><option value="">— choose —</option>${scrapeIndustries.map(i=>`<option value="${escapeAttr(i.id)}" ${i.id===a.industry.id?"selected":""}>${escapeHtml(i.name)}</option>`).join("")}</select></div>` : ""}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Findings — what's missing or could be better</h3>
+      ${groups.length ? groups.map(([sev, fs]) => `
+        <div class="sc-group"><span class="pill ${SCRAPE_SEV[sev][0]}">${SCRAPE_SEV[sev][1]} priority · ${fs.length}</span></div>
+        ${fs.map(f => `<div class="sc-finding">
+          <div class="sc-f-head"><b>${escapeHtml(f.title)}</b><span class="pill blue">${escapeHtml(f.category)}</span></div>
+          <div class="outreach-hint">Evidence: ${escapeHtml(f.evidence)}</div>
+          <div class="sc-f-body">${escapeHtml(f.why)} <b>→ ${escapeHtml(f.recommendation)}</b></div>
+          <div class="outreach-hint">Thikaana service: ${escapeHtml(f.service)}</div>
+        </div>`).join("")}`).join("") : `<p class="outreach-hint">No issues found — a strong website.</p>`}
+    </div>
+
+    <div class="sc-grid">
+      <div class="card">
+        <h3>What to pitch</h3>
+        ${a.services.map(s=>`<div class="sc-kv"><span><span class="pill ${s.priority==="HIGH"?"red":s.priority==="MEDIUM"?"orange":"gray"}">${s.priority}</span></span><div><b>${escapeHtml(s.service)}</b><div class="outreach-hint">${s.reasons.map(escapeHtml).join(" · ")}</div></div></div>`).join("")}
+        ${a.product ? `<p style="margin-top:12px;">Relevant Thikaana product: <a href="${escapeAttr(a.product.url)}" target="_blank" rel="noreferrer"><b>${escapeHtml(a.product.name)}</b></a></p>` : ""}
+      </div>
+      <div class="card">
+        <h3>Already working well</h3>
+        ${a.passes.length ? `<ul class="sc-pass">${a.passes.map(p=>`<li><b>${escapeHtml(p.label)}</b> <span class="outreach-hint">${escapeHtml(p.evidence)}</span></li>`).join("")}</ul>` : `<p class="outreach-hint">Nothing notable.</p>`}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Outreach email draft</h3>
+      <p class="outreach-hint">Personalised from the findings. Replace {{First Name}} / {{Sender Name}} / {{Sender Title}}, and read it through before sending.</p>
+      <div class="field"><label>Subject</label><input type="text" id="sc-subj" value="${escapeAttr(a.outreach.subject)}"></div>
+      <div class="field"><label>Body</label><textarea id="sc-body" rows="16">${escapeHtml(a.outreach.body)}</textarea></div>
+    </div>
+
+    <div class="card">
+      <h3>Team notes</h3>
+      <textarea id="sc-notes" rows="3" placeholder="Who you spoke to, follow-up date…">${escapeHtml(a.notes||"")}</textarea>
+      <button class="btn secondary small" style="margin-top:8px;" onclick="scrapeSaveNotes('${escapeAttr(a.id)}')">Save notes</button>
+    </div>`;
+}
+
+async function scrapeReanalyze(id, industry){
+  if(!industry) return;
+  try{
+    const a = await scrapeApi("/api/audit/"+id+"/reanalyze", { method:"POST", body: JSON.stringify({ industry }) });
+    scrapeUpsert(scrapeCompact(a));
+    wmToast("Re-checked against " + a.result.industry.name);
+    renderScraping();
+  }catch(e){ wmToast(e.message, "error"); }
+}
+function scrapeSaveNotes(id){
+  const list = scrapeGetAudits(); const a = list.find(x=>x.id===id); if(!a) return;
+  a.notes = document.getElementById("sc-notes").value.trim(); saveKey("scrapingAudits", list); wmToast("Notes saved");
+}
+function scrapeCopyEmail(id){
+  const subj = (document.getElementById("sc-subj")||{}).value || "";
+  const body = (document.getElementById("sc-body")||{}).value || "";
+  const text = "Subject: " + subj + "\n\n" + body;
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>wmToast("Email draft copied"), ()=>{
+    const t = document.getElementById("sc-body"); t.select(); document.execCommand("copy"); wmToast("Email draft copied");
+  });
+}
+async function scrapeDelete(id){
+  if(!confirm("Delete this audit for the whole team?")) return;
+  saveKey("scrapingAudits", scrapeGetAudits().filter(x=>x.id!==id));
+  const hidden = loadKey("scrapingHidden") || []; hidden.push(id); saveKey("scrapingHidden", hidden.slice(-500));
+  if(scrapeLocalIds.has(id)) { try{ await scrapeApi("/api/audit/"+id, { method:"DELETE" }); }catch(e){} scrapeLocalIds.delete(id); }
+  scrapeView = null; renderScraping();
+}
+function scrapeSendToOutreach(id){
+  const list = scrapeGetAudits(); const a = list.find(x=>x.id===id); if(!a) return;
+  const email = (a.contacts.emails||[])[0] || "";
+  const prospects = loadKey("outreachProspects") || [];
+  let p = a.prospectId && prospects.find(x=>x.id===a.prospectId);
+  if(!p && email) p = prospects.find(x=>(x.email||"").toLowerCase()===email.toLowerCase());
+  if(!p){
+    const top = a.findings.filter(f=>f.severity!=="low").slice(0,3).map(f=>"- "+f.title).join("\n");
+    p = { id: uid(), serial:"", company: a.company, firstName:"", email, industry: a.industry.name, linkedin: ((a.contacts.socials||[]).find(s=>s.network==="LinkedIn")||{}).url || "",
+      pitch: (a.services[0] ? a.services[0].service : "") + (a.product ? " + " + a.product.name.split(" — ")[0] : ""),
+      status:"New", reached:false, lastContactedAt:null,
+      notes: `From Thikaana Scraping (${a.domain}, ${fmtDateTime(a.at)}) — ${a.findings.length} findings, opportunity ${a.oppLabel}.\n${top}${(a.contacts.phones||[]).length ? "\nPhone: " + a.contacts.phones.join(", ") : ""}` };
+    prospects.push(p);
+    saveKey("outreachProspects", prospects);
+    logAudit("Sent to Outreach","Scraping", `${a.company} added to Outreach prospects`, null, null, null, (getSession()||{}).actingAs);
+  }
+  a.prospectId = p.id; if(a.status==="New" || a.status==="Reviewed") a.status = "Sent to Outreach";
+  saveKey("scrapingAudits", list);
+  if(!email) wmToast("Added to Outreach — no email was found on the site, so add one there (or use the phone/WhatsApp).", "error");
+  localStorage.setItem("thikops_pendingOutreachProspect", p.id);
+  const win = window.open(location.pathname + location.search + "#/outreach", "_blank", "noopener");
+  if(!win) wmToast("Your browser blocked the popup — allow popups for this site, then click again.", "error");
+  renderScraping();
+}
+
 function renderLeadGen(){
   document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.tab==="leadgen"));
   const runs = leadgenGetRuns();
