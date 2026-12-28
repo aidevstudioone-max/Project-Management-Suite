@@ -744,7 +744,7 @@ window.__logoFallback = function(img){
 </head>
 <body>
 
-<div id="demo-banner">Running on this browser's local data — shared database not configured yet.</div>
+<div id="demo-banner" style="display:none;"></div>
 <div id="impersonation-banner"></div>
 
 <div id="package-landing"></div>
@@ -754,16 +754,15 @@ window.__logoFallback = function(img){
     <div class="login-icon-badge"><img src="thikaana-logo.png" alt="Thikaana Ops" class="brand-logo" data-try="svg,jpg,jpeg,webp" onerror="__logoFallback(this)"></div>
     <h1>ठिkaana Ops</h1>
     <p class="sub">Sign in to continue your journey</p>
-    <div class="field-wrap"><label for="login-email">Email</label><input type="text" id="login-email" placeholder="you@thikaana.co"></div>
+    <div class="field-wrap"><label for="login-email">Email</label><input type="text" id="login-email" autocomplete="username" placeholder="you@thikaana.co"></div>
     <div class="field-wrap"><label for="login-pass">Password</label>
       <div class="pw-wrap">
-        <input type="password" id="login-pass" placeholder="Enter your password">
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="Enter your password">
         <button type="button" class="pw-eye" id="login-pw-eye" onclick="toggleLoginPw()" aria-label="Show password" title="Show password"></button>
       </div>
     </div>
     <div id="login-error"></div>
-    <button onclick="attemptLogin()">Sign In</button>
-    <div class="demo-hint" id="demo-hint"></div>
+    <button id="login-btn" onclick="attemptLogin()">Sign In</button>
   </div>
 </div>
 
@@ -847,14 +846,13 @@ const BRAND = "ठिkaana";
 /* Brand mark: an <img> that tries several extensions then falls back to the ठ glyph.
    __logoFallback is defined in a <head> script. */
 const LOGO_IMG = '<img src="' + window.__assetBase() + '/thikaana-logo.png" alt="' + BRAND + ' Ops" class="brand-logo" data-try="svg,jpg,jpeg,webp" onerror="__logoFallback(this)">';
-const SHARED_LOGIN = { email: "support@thikaana.co", password: "Findmenow@123" };
-const DEMO_PASSWORD = "demo123";
 
 /* ================= SUPABASE (shared team database) =================
    Paste the two values from your Supabase project:
      Project Settings -> API -> Project URL   and   Project API keys -> "anon" "public"
-   The anon key is safe to commit publicly (see SUPABASE_SETUP.md). Until both are
-   filled in, the app keeps running exactly as before, on this browser's localStorage. */
+   The anon key is safe to commit publicly ONLY because the database refuses everyone
+   except signed-in team members (see SUPABASE_SETUP.md). Never put a password or the
+   service_role key in this file: the repository and the live page are both public. */
 const SUPABASE_URL = "https://vdxojmbcridrxkphewkl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZkeG9qbWJjcmlkcnhrcGhld2tsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxOTkzNDMsImV4cCI6MjEwMzc3NTM0M30.4hwBumjsLE3mWqwxIYNW5vDlnJB0D0WSf01P-dErWCY";
 const SUPABASE_TABLE = "thikops_state";
@@ -1346,52 +1344,79 @@ const TICKET_STATUSES = ["New","Assigned","In Progress","Waiting for Client","Re
 const KEYS = ["clients","clientUsers","tickets","meetings","vault","expenses","audit","employees","customRoles","outreachProspects","outreachLog","outreachCustomSubjects","outreachTemplates","leadgenLeads","leadgenSearchRuns","leadgenCache","scrapingAudits","scrapingHidden","staffNotifSeen","settlements"];
 const SEED_VERSION = "7";
 
-/* ---------------- Data layer: in-memory cache, localStorage mirror, Supabase sync ----------------
-   loadKey / saveKey stay synchronous so none of the ~100 call sites change. On boot,
-   initCloud() hydrates STATE from the shared Supabase table (one round trip). Every
-   saveKey updates STATE, mirrors to localStorage (offline fallback), and upserts to
-   Supabase. Realtime + polling keep the 4 team members' views in sync.
-   The login session (thikops_session) is deliberately NOT synced — it stays per device. */
+/* ---------------- Data layer: in-memory only, synced with Supabase ----------------
+   loadTeamData() fills STATE after sign-in. Every saveKey updates STATE and upserts to
+   Supabase; realtime + polling keep the team's views in sync. Nothing here is written to
+   the browser's storage, so a signed-out browser holds no team data. */
 const STATE = Object.create(null);   // key -> parsed value, the source of truth at runtime
 let _sb = null;                      // Supabase client (null until configured)
 let _cloudReady = false;             // true once hydrated and writes are going through
 const _localWriteAt = Object.create(null);  // key -> ts of last local saveKey (write-wins grace)
 const LOCAL_WRITE_GRACE_MS = 8000;   // ignore stale remote values for a key this long after we wrote it
 
-function loadKey(k){
-  if(k in STATE){ const v = STATE[k]; return (v===undefined || v===null) ? null : v; }
-  try{ return JSON.parse(localStorage.getItem("thikops_"+k)) || null; }catch(e){ return null; }
-}
+function loadKey(k){ const v = STATE[k]; return (v===undefined || v===null) ? null : v; }
+const _pendingSaves = new Set();
 function saveKey(k, v){
   STATE[k] = v;
   _localWriteAt[k] = Date.now();
-  try{ localStorage.setItem("thikops_"+k, JSON.stringify(v)); }catch(e){}
-  if(_cloudReady && _sb){
-    _sb.from(SUPABASE_TABLE)
-      .upsert({ key:k, value:v, updated_at:new Date().toISOString() }, { onConflict:"key" })
+  if(!_cloudReady || !_sb) return;
+  const p = Promise.resolve(_sb.from(SUPABASE_TABLE)
+      .upsert({ key:k, value:v, updated_at:new Date().toISOString() }, { onConflict:"key" }))
       .then(({ error }) => {
-        if(error) console.warn("[cloud] save failed for", k, error.message);
-        else _localWriteAt[k] = Math.min(_localWriteAt[k], Date.now() - LOCAL_WRITE_GRACE_MS + 1200); // committed: let remote catch up shortly
-      });
-  }
+        if(error) throw error;
+        _localWriteAt[k] = Math.min(_localWriteAt[k], Date.now() - LOCAL_WRITE_GRACE_MS + 1200); // committed: let remote catch up shortly
+      })
+      .catch(e => { console.warn("[cloud] save failed for", k, e.message||e); showSaveError(); })
+      .finally(() => _pendingSaves.delete(p));
+  _pendingSaves.add(p);
+}
+function showSaveError(){
+  const b = document.getElementById("demo-banner");
+  if(b){ b.style.display = "block"; b.style.background = "#dc2626"; b.textContent = "Your last change was not saved. Check your connection, then reload this page and enter it again."; }
 }
 
+/* ================= SIGN-IN =================
+   Accounts live in Supabase Auth. Nothing is downloaded until someone signs in, and the
+   database itself refuses anyone who is not in thikops_members, whatever this page does.
+   Team data is kept in memory only, never in the browser's storage. */
+let _authUser = null;
+function purgeStoredData(){
+  const keep = ["thikops_wmDark","thikops_session","thikops_pendingOutreachProspect"];
+  try{ Object.keys(localStorage).filter(k=>k.startsWith("thikops_") && !keep.includes(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+}
+/* Restores an existing sign-in. Resolves true when team data is loaded. */
 async function initCloud(){
-  if(!CLOUD_ENABLED || !window.supabase){ return; }
+  purgeStoredData();   // copies left behind by older versions of this page
+  if(!CLOUD_ENABLED || !window.supabase){ loginError("Couldn't load the sign-in service. Check your connection and reload."); return false; }
+  _sb = window.supabase.createClient(SUPABASE_URL.replace(/\/$/,""), SUPABASE_ANON_KEY);
+  _sb.auth.onAuthStateChange(event => { if(event==="SIGNED_OUT" && _authUser) location.replace(location.pathname); });
+  const { data } = await _sb.auth.getSession();
+  return data && data.session ? loadTeamData(data.session.user) : false;
+}
+async function loadTeamData(user){
   try{
-    _sb = window.supabase.createClient(SUPABASE_URL.replace(/\/$/,""), SUPABASE_ANON_KEY);
+    const me = await _sb.from("thikops_members").select("user_id").eq("user_id", user.id);
+    if(me.error) throw me.error;
+    if(!me.data.length){ await _sb.auth.signOut({ scope:"local" }); loginError("This account doesn't have access to Thikaana Ops."); return false; }
     const { data, error } = await _sb.from(SUPABASE_TABLE).select("key,value");
     if(error) throw error;
-    (data||[]).forEach(row => {
-      STATE[row.key] = row.value;
-      try{ localStorage.setItem("thikops_"+row.key, JSON.stringify(row.value)); }catch(e){}
-    });
-    _cloudReady = true;
-    _subscribeCloud();
-    console.info("[cloud] connected — shared Thikaana team workspace is live");
+    // An empty answer means something is wrong. Stop here, so sample data can never overwrite the real thing.
+    if(!data.length) throw new Error("the database returned no data");
+    data.forEach(row => { STATE[row.key] = row.value; });
   }catch(e){
-    console.warn("[cloud] unavailable, running on local data only:", e.message||e);
+    console.warn("[cloud] load failed:", e.message||e);
+    loginError("Signed in, but the team data couldn't be loaded. Check your connection and reload.");
+    return false;
   }
+  _authUser = user;
+  _cloudReady = true;
+  _subscribeCloud();
+  reflectCloudStatus();
+  EMPLOYEES = loadKey("employees") || SEED_EMPLOYEES.slice();
+  const mine = EMPLOYEES.find(e=>(e.email||"").toLowerCase()===(user.email||"").toLowerCase());
+  const s = getSession();
+  setSession({ type:"employee", actingAs: mine ? mine.id : (s && s.actingAs) || EMPLOYEES[0].id, email:user.email, locked: !!mine });
+  return true;
 }
 function _applyRemote(rows){
   let changed = false;
@@ -1400,13 +1425,9 @@ function _applyRemote(rows){
     if(!row || !row.key) return;
     // Don't let a stale remote read clobber a local write that may not have committed yet.
     if(now - (_localWriteAt[row.key] || 0) < LOCAL_WRITE_GRACE_MS) return;
-    if(JSON.stringify(STATE[row.key]) !== JSON.stringify(row.value)){
-      STATE[row.key] = row.value;
-      try{ localStorage.setItem("thikops_"+row.key, JSON.stringify(row.value)); }catch(e){}
-      changed = true;
-    }
+    if(JSON.stringify(STATE[row.key]) !== JSON.stringify(row.value)){ STATE[row.key] = row.value; changed = true; }
   });
-  if(changed && typeof render === "function" && getSession()){ try{ render(); }catch(e){} }
+  if(changed && typeof render === "function" && _authUser){ try{ render(); }catch(e){} }
 }
 function _subscribeCloud(){
   try{
@@ -1743,33 +1764,29 @@ function nextAssignee(category){
 /* Session lives in localStorage (not sessionStorage) so it's shared across every tab —
    sessionStorage is only inherited by a new tab in some open methods and not others,
    which meant Ctrl/Cmd-clicking a link into a new tab could land back on the login screen. */
-function getSession(){ try{ return JSON.parse(localStorage.getItem("thikops_session")); }catch(e){ return null; } }
+let _viewAs = null;   // set only in a tab where a team member opened a client's account
+function getSession(){ if(_viewAs) return _viewAs; try{ return JSON.parse(localStorage.getItem("thikops_session")); }catch(e){ return null; } }
 function setSession(s){ localStorage.setItem("thikops_session", JSON.stringify(s)); }
 function currentActorName(){ const s=getSession(); if(s && s.type==="employee") return employeeName(s.actingAs); if(s && s.type==="client"){ const u=(loadKey("clientUsers")||[]).find(x=>x.id===s.userId); return u?u.name:"Client"; } return "System"; }
 function currentClientUser(){ const s=getSession(); if(!s||s.type!=="client") return null; return (loadKey("clientUsers")||[]).find(u=>u.id===s.userId); }
 function currentClientRecord(){ const u=currentClientUser(); if(!u) return null; return (loadKey("clients")||[]).find(c=>c.id===u.clientId); }
 
-function populateDemoHint(){
-  const users = loadKey("clientUsers")||[];
-  document.getElementById("demo-hint").innerHTML =
-    `<b>Client demo logins (password demo123)</b>` +
-    users.map(u=>`${escapeHtml(u.email)} — ${escapeHtml(u.name)}${u.isAdmin?" (Admin)":""}`).join("<br>");
-}
-
-function attemptLogin(){
+function loginError(msg){ document.getElementById("login-error").textContent = msg || ""; }
+let _signingIn = false;
+async function attemptLogin(){
   const email = document.getElementById("login-email").value.trim().toLowerCase();
   const pass = document.getElementById("login-pass").value;
-  if(email === SHARED_LOGIN.email && pass === SHARED_LOGIN.password){
-    setSession({ type:"employee", actingAs: "ankit" });
-    showApp(); return;
-  }
-  const user = (loadKey("clientUsers")||[]).find(u=>u.email.toLowerCase()===email);
-  if(user && pass === DEMO_PASSWORD){
-    if(!user.active){ document.getElementById("login-error").textContent = "This account has been deactivated. Contact your Client Admin."; return; }
-    setSession({ type:"client", userId: user.id });
-    showApp(); return;
-  }
-  document.getElementById("login-error").textContent = "Incorrect email or password.";
+  if(_signingIn) return;
+  if(!_sb){ loginError("Couldn't load the sign-in service. Check your connection and reload."); return; }
+  if(!email || !pass){ loginError("Enter your email and password."); return; }
+  const btn = document.getElementById("login-btn");
+  _signingIn = true; btn.disabled = true; btn.textContent = "Signing in…"; loginError("");
+  try{
+    const { data, error } = await _sb.auth.signInWithPassword({ email, password: pass });
+    if(error) loginError(error.status===400 ? "Incorrect email or password." : error.status===429 ? "Too many attempts. Wait a few minutes and try again." : "Couldn't sign in. Check your connection and try again.");
+    else if(await loadTeamData(data.user)){ document.getElementById("login-pass").value = ""; openStartPage(); }
+  }catch(e){ loginError("Couldn't sign in. Check your connection and try again."); }
+  _signingIn = false; btn.disabled = false; btn.textContent = "Sign In";
 }
 document.getElementById("login-pass").addEventListener("keydown", e => { if(e.key==="Enter") attemptLogin(); });
 document.getElementById("login-email").addEventListener("keydown", e => { if(e.key==="Enter") attemptLogin(); });
@@ -1786,15 +1803,14 @@ function toggleLoginPw(){
 document.getElementById("login-pw-eye").innerHTML = ICONS.eye;
 document.getElementById("notif-bell-mobile").innerHTML = ICONS.bell + '<span class="notif-badge" id="notif-badge-mobile" style="display:none;">0</span>';
 
-function logout(){
+async function logout(){
+  if(_viewAs){ window.close(); location.replace(location.pathname); return; }   // leave the client view, stay signed in
+  await Promise.race([Promise.all([..._pendingSaves]), new Promise(r=>setTimeout(r,3000))]);   // let the last change finish saving
+  _authUser = null;
+  try{ await _sb.auth.signOut({ scope:"local" }); }catch(e){}
   localStorage.removeItem("thikops_session");
-  currentTab = "dashboard";
-  /* Drop the #/section hash (and any ?asClient= etc.) so logging out always lands on
-     the clean login URL, not e.g. .../Thikaana_ops#/expenses. */
-  try{ history.replaceState(null, "", location.pathname); }catch(e){}
-  document.getElementById("app").style.display = "none";
-  document.getElementById("login-screen").style.display = "flex";
-  document.getElementById("login-email").value=""; document.getElementById("login-pass").value="";
+  purgeStoredData();
+  location.replace(location.pathname);   // a fresh page, so no team data stays in memory
 }
 function showApp(initialTab){
   seedIfEmpty();
@@ -1815,7 +1831,7 @@ function buildSidebar(){
         <div class="logo-badge">${LOGO_IMG}</div><div><b>${BRAND}</b><span>Ops</span></div>
         <button type="button" class="notif-bell" id="notif-bell-desktop" onclick="toggleNotifPanel(event)" aria-label="Notifications" title="Notifications">${ICONS.bell}<span class="notif-badge" id="notif-badge" style="display:none;">0</span></button>
       </div>
-      <div class="acting-as"><label>Acting as</label><select id="acting-as-select" onchange="setActingAs(this.value)">${EMPLOYEES.map(e=>`<option value="${e.id}">${e.name}</option>`).join("")}</select></div>
+      <div class="acting-as">${s.locked ? `<label>Signed in as</label><div style="font-size:13px;font-weight:600;color:#fff;">${escapeHtml(employeeName(s.actingAs))}</div>` : `<label>Acting as</label><select id="acting-as-select" onchange="setActingAs(this.value)">${EMPLOYEES.map(e=>`<option value="${e.id}">${e.name}</option>`).join("")}</select>`}</div>
       <a href="#/dashboard" class="nav-item" data-tab="dashboard" onclick="return navClick(event,'dashboard')"><span class="ic">${ICONS.dashboard}</span> Dashboard</a>
       <a href="#/clients" class="nav-item" data-tab="clients" onclick="return navClick(event,'clients')"><span class="ic">${ICONS.clients}</span> Clients</a>
       <a href="#/tickets" class="nav-item" data-tab="tickets" onclick="return navClick(event,'tickets')"><span class="ic">${ICONS.tickets}</span> Tickets</a>
@@ -1833,7 +1849,7 @@ function buildSidebar(){
       <a href="#/settings" class="nav-item" data-tab="settings" onclick="return navClick(event,'settings')"><span class="ic">${ICONS.settings}</span> Settings</a>
       <div class="sidebar-footer"><button onclick="logout()">Log Out</button></div>
     `;
-    document.getElementById("acting-as-select").value = s.actingAs;
+    const actingSelect = document.getElementById("acting-as-select"); if(actingSelect) actingSelect.value = s.actingAs;
   } else {
     const user = currentClientUser(), client = currentClientRecord();
     sidebar.innerHTML = `
@@ -3800,7 +3816,7 @@ function renderEmployees(){
       <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">All ${BRAND} team members currently have full access to every client's data — clients, tickets, package info, vault, and expenses. There's no restriction between them yet.</p>
       <p style="font-size:13px;color:var(--muted);margin:0;">When individual permission levels are needed, they'll be configured per person here instead of everyone having full access by default.</p>
     </div>
-    <div class="card"><h3>Login</h3><p style="font-size:13px;color:var(--muted);margin:0;">The whole team currently shares one login (<span class="mono">support@thikaana.co</span>) and identifies themselves via "Acting as" in the sidebar. Individual logins are planned once Google Workspace accounts are live.</p></div>
+    <div class="card"><h3>Login</h3><p style="font-size:13px;color:var(--muted);margin:0;">Each team member signs in with their own account. Adding someone here does not give them a login; see SUPABASE_SETUP.md.</p></div>
   `;
 }
 function openEmployeeForm(){
@@ -3851,8 +3867,26 @@ function renderSettings(){
     <div class="card"><h3>Data</h3><p style="font-size:13px;color:var(--muted);margin:0 0 10px;">${_cloudReady
       ? "Connected to the shared Supabase database — changes you make here sync to every ठिkaana team member in real time."
       : "Shared database not configured — running on this browser's local data only. See SUPABASE_SETUP.md to connect it."}</p><button class="btn danger small" onclick="wipeAllData()">Reset ${_cloudReady ? "Shared " : "Local "}Data</button></div>
+    <div class="card" style="max-width:480px;"><h3>Change your password</h3><p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Signed in as ${escapeHtml((_authUser&&_authUser.email)||"")}. Use at least 12 characters.</p>
+      <div class="field"><label>Current password</label><input type="password" id="pw-old" autocomplete="current-password"></div>
+      <div class="field"><label>New password</label><input type="password" id="pw-new" autocomplete="new-password"></div>
+      <div class="field"><label>Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+      <button class="btn small" onclick="changePassword()">Change Password</button> <span id="pw-msg" style="font-size:13px;margin-left:8px;"></span></div>
     <div class="card"><h3>Branding</h3><p style="font-size:13px;color:var(--muted);margin:0;">Product name: ${BRAND} Ops</p></div>
   `;
+}
+async function changePassword(){
+  const v = id => document.getElementById(id).value, say = m => { const el = document.getElementById("pw-msg"); if(el) el.textContent = m; };
+  if(v("pw-new").length < 12) return say("Use at least 12 characters.");
+  if(v("pw-new") !== v("pw-new2")) return say("The new passwords don't match.");
+  const next = v("pw-new"); say("Saving…");
+  const check = await _sb.auth.signInWithPassword({ email:_authUser.email, password:v("pw-old") });
+  if(check.error) return say("The current password is incorrect.");
+  const { error } = await _sb.auth.updateUser({ password: next });
+  if(error) return say(error.message || "Couldn't change the password.");
+  await _sb.auth.signOut({ scope:"others" });
+  ["pw-old","pw-new","pw-new2"].forEach(id=>{ const el = document.getElementById(id); if(el) el.value = ""; });
+  say("Password changed. Other devices have been signed out.");
 }
 async function wipeAllData(){
   const shared = _cloudReady ? "\n\nThis resets the SHARED workspace — it clears the data for all Thikaana team members, not just you." : "";
@@ -5978,7 +6012,7 @@ function saveClientUser(id){
     if(!email){ alert("Email is required."); return; }
     const record = { id: uid(), clientId: client.id, name, email, role, isAdmin:false, active:true, presence:"Active" };
     users.push(record); saveKey("clientUsers", users);
-    logAudit("Client User Added","Client Users", `${name} added to ${client.name} (password: demo123)`, client.id, null, null, currentClientUser().id);
+    logAudit("Client User Added","Client Users", `${name} added to ${client.name} `, client.id, null, null, currentClientUser().id);
   }
   closeModal(); renderClientUsers();
 }
@@ -6027,7 +6061,7 @@ function loginAsClientEmployeeAccess(clientId){
   const admin = users.find(u=>u.clientId===clientId && u.isAdmin) || users.find(u=>u.clientId===clientId);
   const client = (loadKey("clients")||[]).find(c=>c.id===clientId);
   if(!admin || !client){ document.body.innerHTML = `<div style="padding:60px;text-align:center;font-family:sans-serif;">Client not found.</div>`; return; }
-  setSession({ type:"client", userId: admin.id, employeeAccess:true });
+  _viewAs = { type:"client", userId: admin.id, employeeAccess:true };
   showApp();
   const banner = document.getElementById("impersonation-banner");
   banner.style.display = "block";
@@ -6078,23 +6112,20 @@ function mockBuyPackage(pkgId, clientId){
 function reflectCloudStatus(){
   const banner = document.getElementById("demo-banner");
   if(_cloudReady && banner){
+    banner.style.display = "block";
     banner.innerHTML = "SHARED TEAM WORKSPACE — live data synced across the ठिkaana team via Supabase.";
   }
 }
+function openStartPage(){
+  const q = new URLSearchParams(window.location.search);
+  if(q.get("asClient")) loginAsClientEmployeeAccess(q.get("asClient"));
+  else showApp(applyHashRoute());
+}
 (async function boot(){
-  await initCloud();
-  reflectCloudStatus();
-  seedIfEmpty();
-  populateDemoHint();
-  const _urlParams = new URLSearchParams(window.location.search);
-  if(_urlParams.get("viewPackage")){
-    renderPackageLandingPage(_urlParams.get("viewPackage"), _urlParams.get("forClient"));
-  } else if(_urlParams.get("asClient")){
-    loginAsClientEmployeeAccess(_urlParams.get("asClient"));
-  } else {
-    const _s = getSession();
-    if(_s){ showApp(applyHashRoute()); }
-  }
+  const q = new URLSearchParams(window.location.search);
+  const signedIn = await initCloud();
+  if(q.get("viewPackage")) renderPackageLandingPage(q.get("viewPackage"), q.get("forClient"));
+  else if(signedIn) openStartPage();
 })();
 </script>
 </body>
