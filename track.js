@@ -17,6 +17,9 @@
     // Local files and dev servers are not real visits.
     if (!location.hostname || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
 
+    // A demo embedded inside another page is not a separate visit.
+    if (window.self !== window.top) return;
+
     // "Don't count me": ?thk_ignore=1 switches tracking off in this browser, ?thk_ignore=0 back on.
     try {
       var ig = /[?&]thk_ignore=([01])/.exec(location.search);
