@@ -182,10 +182,10 @@ Keep `data-site="thikaana.co"` everywhere so it all rolls up together — the op
 
 ```html
 <!-- marketing website -->
-<script src="https://aidevstudioone-max.github.io/Project-Management-Suite/track.js" data-site="thikaana.co"></script>
+<script defer src="https://portal.thikaana.co/track.js" data-site="thikaana.co"></script>
 
 <!-- a product -->
-<script src="https://aidevstudioone-max.github.io/Project-Management-Suite/track.js" data-site="thikaana.co" data-product="coaching-erp"></script>
+<script defer src="https://portal.thikaana.co/track.js" data-site="thikaana.co" data-product="coaching-erp"></script>
 ```
 
 Product ids the Footfall screen already knows about: `coaching-erp`, `medicore`,
@@ -201,7 +201,7 @@ so it never blocks the beacon). No cookies, no personal data stored.
 
 ## 3. Watch it in the app
 
-Open **Footfall** in ठिkaana Ops. It shows page views, unique visitors, sessions,
+Open **Footfall** or **Traffic** in ठिkaana Ops. It shows page views, unique visitors, sessions,
 a per-day chart, top pages, top referrers and a live "recent visits" feed, plus:
 
 - **Property tabs** (All / Website / each product) to filter everything below.

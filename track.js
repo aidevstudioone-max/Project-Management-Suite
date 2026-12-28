@@ -1,6 +1,6 @@
 /* ठिkaana Ops — footfall tracker.
    Embed on a site's pages:
-     <script src="https://aidevstudioone-max.github.io/Project-Management-Suite/track.js"
+     <script defer src="https://portal.thikaana.co/track.js"
              data-site="thikaana.co" data-product="coaching-erp"></script>
    - data-site   groups everything under one property in Footfall (keep it "thikaana.co").
    - data-product (optional) marks this as a product rather than the marketing site.
@@ -13,6 +13,22 @@
 
   try {
     var scriptEl = document.currentScript;
+
+    // Local files and dev servers are not real visits.
+    if (!location.hostname || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+
+    // "Don't count me": ?thk_ignore=1 switches tracking off in this browser, ?thk_ignore=0 back on.
+    try {
+      var ig = /[?&]thk_ignore=([01])/.exec(location.search);
+      if (ig) localStorage.setItem("thk_ignore", ig[1]);
+      if (localStorage.getItem("thk_ignore") === "1") return;
+    } catch (e) {}
+
+    // Keep only campaign tags from the query string; anything else could be private.
+    var utm = location.search.replace(/^\?/, "").split("&").filter(function (p) {
+      return /^utm_(source|medium|campaign)=/.test(p);
+    }).join("&");
+
     var site = (scriptEl && scriptEl.getAttribute("data-site")) ||
                location.hostname.replace(/^www\./, "");
     var product = (scriptEl && scriptEl.getAttribute("data-product")) || null;
@@ -38,7 +54,7 @@
     var base = {
       site: site,
       product: product,
-      path: (location.pathname + location.search).slice(0, 300),
+      path: (location.pathname + (utm ? "?" + utm : "")).slice(0, 300),
       referrer: document.referrer ? document.referrer.slice(0, 300) : null,
       visitor_id: vid,
       session_id: sid,

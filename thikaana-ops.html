@@ -689,6 +689,34 @@ window.__logoFallback = function(img){
     .settle-person{padding:12px 13px;}
   }
 
+  /* Traffic dashboard */
+  .ff-delta{font-size:11.5px;color:var(--muted);margin-top:5px;}
+  .ff-delta.up{color:var(--success);font-weight:700;} .ff-delta.down{color:var(--danger);font-weight:700;}
+  .ff-delta span{color:var(--muted);font-weight:400;}
+  .ff-scroll{overflow-x:auto;}
+  .ff-note{font-size:12px;color:var(--muted);margin:12px 0 0;}
+  .ff-products{min-width:820px;} .ff-products .n{text-align:right;white-space:nowrap;}
+  .ff-products tbody tr{cursor:pointer;} .ff-products td{vertical-align:middle;} .ff-products svg{display:block;}
+  .ff-vis{display:flex;align-items:center;gap:10px;min-width:150px;} .ff-vis .num{min-width:38px;font-weight:700;} .ff-vis .t{flex:1;}
+  .ff-vis .t>span,.ff-barrow .t>span{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--accent);}
+  .ff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+  .ff-barrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px;margin-bottom:11px;}
+  .ff-barrow .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ff-barrow .v{font-weight:700;} .ff-barrow .v i{font-style:normal;font-weight:400;color:var(--muted);margin-left:4px;}
+  .ff-barrow .t{grid-column:1/-1;}
+  .ff-daychart{display:flex;gap:10px;padding:14px 0 24px;}
+  .ff-y{display:flex;flex-direction:column;justify-content:space-between;margin:-7px 0;height:204px;font-size:11px;color:var(--muted);text-align:right;}
+  .ff-plot{flex:1;min-width:0;height:190px;display:flex;border-bottom:1px solid var(--border);background:linear-gradient(var(--border),var(--border)) 0 0/100% 1px no-repeat,linear-gradient(var(--border),var(--border)) 0 50%/100% 1px no-repeat;}
+  .ff-col{flex:1;min-width:0;position:relative;display:flex;align-items:flex-end;justify-content:center;outline:none;}
+  .ff-col .b{width:calc(100% - 2px);max-width:24px;background:var(--accent);border-radius:4px 4px 0 0;}
+  .ff-col:hover,.ff-col:focus-visible{background:var(--accent-soft);}
+  .ff-col .x{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;}
+  .ff-col.r:last-child .x{left:auto;right:0;transform:none;}
+  .ff-col .tip{display:none;position:absolute;bottom:calc(100% - 60px);left:50%;transform:translateX(-50%);z-index:5;background:var(--text);color:#fff;font-size:12px;line-height:1.5;padding:7px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;}
+  .ff-col.l .tip{left:0;transform:none;} .ff-col.r .tip{left:auto;right:0;transform:none;}
+  .ff-col:hover .tip,.ff-col:focus-visible .tip{display:block;}
+  .ff-ignore{display:flex;flex-wrap:wrap;gap:8px;} .ff-ignore a{font-size:12.5px;padding:6px 11px;border:1px solid var(--border);border-radius:8px;color:var(--accent);text-decoration:none;}
+  @media(max-width:700px){ .ff-col .x.alt{display:none;} }
+
   /* Thikaana Scraping */
   .sc-engine{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f7f8fb;border:1px solid var(--border);font-size:13.5px;}
   .sc-engine.ok{background:var(--success-soft);border-color:#c9ecd5;}
@@ -840,11 +868,17 @@ const FOOTFALL_TABLE = "thikops_footfall";
 const FOOTFALL_SITE = "thikaana.co";
 const TRACK_BASE = "https://aidevstudioone-max.github.io/Project-Management-Suite/track.js";
 /* id "" (or null) on a row = the marketing website. Add more products here as they launch. */
-const FOOTFALL_PROPS = [
-  { id:"",            label:"Website",        note:"thikaana.co marketing pages" },
-  { id:"coaching-erp",label:"Coaching ERP",   note:"Thikaana Coaching ERP demo" },
-  { id:"medicore",    label:"MediCore",       note:"MediCore Hospital demo" },
-  { id:"eduvia",      label:"Eduvia",         note:"Eduvia School demo" },
+const FOOTFALL_PROPS = [   // entries with a url also appear in the Traffic tab; client projects are left out
+  { id:"",            label:"Website",        note:"thikaana.co marketing pages",       url:"https://thikaana.co/" },
+  { id:"businessos",  label:"Business OS",    note:"Thikaana Business OS",              url:"https://businessos.thikaana.co/" },
+  { id:"coaching-erp",label:"Coaching ERP",   note:"Thikaana Coaching ERP demo",        url:"https://coaching.thikaana.co/" },
+  { id:"medicore",    label:"MediCore",       note:"MediCore Hospital demo",            url:"https://medicore.thikaana.co/" },
+  { id:"eduvia",      label:"Eduvia",         note:"Eduvia School demo",                url:"https://eduvia.thikaana.co/" },
+  { id:"sellsight",   label:"SellSight",      note:"SellSight listing tool demo",       url:"https://sellsight.thikaana.co/" },
+  { id:"servemint",   label:"Servemint",      note:"Servemint demo",                    url:"https://servemint.thikaana.co/" },
+  { id:"teamloom",    label:"Teamloom",       note:"Teamloom demo",                     url:"https://teamloom.thikaana.co/" },
+  { id:"stayloop",    label:"Stayloop",       note:"Stayloop hotel booking demo",       url:"https://stayloop.thikaana.co/" },
+  { id:"pahaani",     label:"Pahaani",        note:"Pahaani stays and ordering app",    url:"https://pahaani.thikaana.co/" },
   { id:"ops-portal",  label:"Client Portal",  note:"Project-Management-Suite portal" }
 ];
 function ffPropLabel(id){ const p = FOOTFALL_PROPS.find(x=>x.id===(id||"")); return p ? p.label : (id||"Website"); }
@@ -1790,6 +1824,7 @@ function buildSidebar(){
       <a href="#/expenses" class="nav-item nav-sub" data-tab="expenses" onclick="return navClick(event,'expenses')"><span class="ic">${ICONS.expenses}</span> Expenses</a>
       <a href="#/meetings" class="nav-item nav-sub" data-tab="meetings" onclick="return navClick(event,'meetings')"><span class="ic">${ICONS.meetings}</span> Meeting Notes</a>
       <a href="#/footfall" class="nav-item nav-sub" data-tab="footfall" onclick="return navClick(event,'footfall')"><span class="ic">${ICONS.footfall}</span> Footfall</a>
+      <a href="#/traffic" class="nav-item nav-sub" data-tab="traffic" onclick="return navClick(event,'traffic')"><span class="ic">${ICONS.footfall}</span> Traffic</a>
       <a href="#/outreach" class="nav-item nav-sub" data-tab="outreach" onclick="return navClick(event,'outreach')"><span class="ic">${ICONS.outreach}</span> Outreach</a>
       <a href="#/leadgen" class="nav-item nav-sub" data-tab="leadgen" onclick="return navClick(event,'leadgen')"><span class="ic">${ICONS.search}</span> Lead Gen</a>
       <a href="#/scraping" class="nav-item nav-sub" data-tab="scraping" onclick="return navClick(event,'scraping')"><span class="ic">${ICONS.scraping}</span> Scraping</a>
@@ -1947,7 +1982,7 @@ function goToTicketsFiltered(filter){ pendingTicketFilter = filter; goToTab("tic
 function goToClientsFiltered(status){ pendingClientFilter = status; goToTab("clients"); }
 function render(){
   const s = getSession();
-  const empRenderers = { dashboard:renderDashboard, clients:renderClients, tickets:renderTickets, vault:renderVault, expenses:renderExpenses, meetings:renderMeetings, footfall:renderFootfall, outreach:renderOutreach, leadgen:renderLeadGen, scraping:renderScraping, employees:renderEmployees, history:renderHistory, settings:renderSettings };
+  const empRenderers = { dashboard:renderDashboard, clients:renderClients, tickets:renderTickets, vault:renderVault, expenses:renderExpenses, meetings:renderMeetings, footfall:renderFootfall, traffic:renderTraffic, outreach:renderOutreach, leadgen:renderLeadGen, scraping:renderScraping, employees:renderEmployees, history:renderHistory, settings:renderSettings };
   const clientRenderers = { cdashboard:renderClientDashboard, cwebsite:renderClientWebsite, "cwebsite-manage":renderManageWebsite, crequests:renderClientRequests, craise:renderClientRaise, cpackage:renderClientPackage, cusers:renderClientUsers, chistory:renderClientHistory, cprofile:renderClientOwnProfile };
   const map = s.type==="employee" ? empRenderers : clientRenderers;
   (map[currentTab]||map[Object.keys(map)[0]])();
@@ -2937,6 +2972,223 @@ function ffRender(){
   countUp(document.getElementById("ff-stat-today"), todayCount, {});
   countUp(document.getElementById("ff-stat-avg"), avg, {});
   animateCharts(bodyNow);
+}
+
+/* ================= EMPLOYEE: TRAFFIC (website + product visitors) =================
+   Data: one row per page view in thikops_footfall, written by track.js.
+   All day boundaries below use the viewer's own clock (IST for the team). */
+let _tfRangeDays = 30, _tfTimer = null;
+let _tfProp = "__all__";     // product filter: "__all__" | "" (website) | product id
+let _tfCountry = null;       // drill-down: country name or null
+let _tfRows = [];            // rows for the chosen range AND the equal range before it, newest first
+let _tfCapped = false, _tfLoadSeq = 0;
+const TF_PAGE = 1000, TF_MAX_PAGES = 60;   // Supabase returns at most 1000 rows per request
+const TF_BOT = /bot\b|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview/i;
+const TRAFFIC_PROPS = FOOTFALL_PROPS.filter(p=>p.url);
+function tfSnippet(id){ return `<script defer src="https://portal.thikaana.co/track.js" data-site="${FOOTFALL_SITE}"${id?` data-product="${id}"`:""}><\/script>`; }
+function tfSetRange(d){ _tfRangeDays = d; _tfCountry = null; renderTraffic(); }
+function tfSetProp(id){ _tfProp = id; _tfCountry = null; tfRender(); }
+function tfSetCountry(c){ _tfCountry = (_tfCountry === c ? null : c); tfRender(); }
+function tfCopySnippet(propId){
+  const s = tfSnippet(propId);
+  try{ navigator.clipboard.writeText(s); if(typeof wmToast==="function") wmToast("Snippet copied"); else alert("Snippet copied"); }
+  catch(e){ alert("Copy failed — select the text and copy manually."); }
+}
+function tfRowProp(r){ return (r && r.product) ? String(r.product) : ""; }
+/* single-quote-safe JS string literal for inline onclick="" handlers */
+function tfArg(s){ return escapeHtml("'" + String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + "'"); }
+/* A short country-code chip. Emoji flags don't render on Windows, so use a text badge
+   that looks the same in every browser. */
+function tfFlag(code){
+  if(!code || !/^[A-Za-z]{2}$/.test(code)) return "";
+  return `<span class="ff-cc">${escapeHtml(code.toUpperCase())}</span>`;
+}
+function tfNum(n){ return Number(n||0).toLocaleString("en-IN"); }
+function tfStartOfDay(offset){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(offset||0)); return d; }
+function tfDayKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function tfPath(r){ return String(r.path||"/").split("?")[0].replace(/index\.html$/,"") || "/"; }
+function tfDevice(r){ const u = r.user_agent||""; if(!u) return "Unknown"; if(/ipad|tablet|android(?!.*mobile)/i.test(u)) return "Tablet"; return /mobi|iphone|android/i.test(u) ? "Mobile" : "Desktop"; }
+function tfAgo(ts){
+  const m = Math.max(0, Math.round((Date.now()-new Date(ts))/60000));
+  return m<1 ? "just now" : m<60 ? m+" min ago" : m<1440 ? Math.floor(m/60)+" h ago" : Math.floor(m/1440)+" d ago";
+}
+/* Where a visit came from: a utm_source tag wins, otherwise the referring site. */
+function tfSource(r){
+  const q = String(r.path||"").split("?")[1];
+  let s = ""; try{ s = q ? (new URLSearchParams(q).get("utm_source")||"") : ""; }catch(e){}
+  let host = "";
+  if(!s && r.referrer){ try{ host = new URL(r.referrer).hostname.replace(/^www\./,"").toLowerCase(); }catch(e){ host = String(r.referrer).slice(0,50); } }
+  const k = (s || host).toLowerCase();
+  if(!k) return "Direct";
+  if(k==="thikaana.co") return "Thikaana website";
+  if(k==="ig" || /instagram/.test(k)) return "Instagram";
+  if(/^fb$|facebook/.test(k)) return "Facebook";
+  if(/whatsapp|^wa\.me$/.test(k)) return "WhatsApp";
+  if(/linkedin|^lnkd\.in$/.test(k)) return "LinkedIn";
+  if(/(^|\.)google\.|^google$|googlequicksearch/.test(k)) return "Google";
+  if(/\.thikaana\.co$/.test(k)) return "Other Thikaana pages";
+  return s || host;
+}
+function tfStats(rows){
+  const vis = new Set(), sess = new Set();
+  rows.forEach(r=>{ if(r.visitor_id) vis.add(tfRowProp(r)+"|"+r.visitor_id); if(r.session_id) sess.add(tfRowProp(r)+"|"+r.session_id); });
+  return { views:rows.length, visitors:vis.size, sessions:sess.size };
+}
+/* One entry per session, credited to the page view that started it. rows are newest first. */
+function tfSessionSources(rows){
+  const first = {}; rows.forEach(r=>{ first[tfRowProp(r)+"|"+(r.session_id||r.id)] = r; });
+  const m = {}; Object.values(first).forEach(r=>{ const s = tfSource(r); m[s] = (m[s]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function tfGroup(rows, keyFn){ const m = {}; rows.forEach(r=>{ const k = keyFn(r); m[k] = (m[k]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function tfDayBuckets(rows, days){
+  const out = [], idx = {};
+  for(let i=days-1;i>=0;i--){ const d = tfStartOfDay(i); const b = { label:d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}), views:0, vis:new Set() }; idx[tfDayKey(d)] = b; out.push(b); }
+  rows.forEach(r=>{ const b = idx[tfDayKey(new Date(r.ts))]; if(b){ b.views++; b.vis.add(tfRowProp(r)+"|"+r.visitor_id); } });
+  return out.map(b=>({ label:b.label, views:b.views, visitors:b.vis.size }));
+}
+function tfDelta(cur, prev){
+  if(!prev) return `<div class="ff-delta">No earlier data to compare</div>`;
+  const p = Math.round((cur-prev)/prev*100);
+  return `<div class="ff-delta ${p>0?"up":p<0?"down":""}">${p>0?"▲ "+p+"%":p<0?"▼ "+Math.abs(p)+"%":"No change"} <span>vs previous ${_tfRangeDays} days</span></div>`;
+}
+function tfBarList(pairs, n, unit){
+  if(!pairs.length) return `<p class="empty-row">Nothing yet.</p>`;
+  const total = pairs.reduce((s,p)=>s+p[1],0), max = pairs[0][1];
+  return `<div class="ff-bars">${pairs.slice(0,n).map(([k,v])=>`<div class="ff-barrow" title="${escapeHtml(k)}: ${tfNum(v)} ${unit}"><span class="k">${escapeHtml(k)}</span><span class="v">${tfNum(v)} <i>${Math.round(v/total*100)}%</i></span><span class="t"><span style="width:${(v/max*100).toFixed(1)}%"></span></span></div>`).join("")}</div>`;
+}
+function tfSpark(days){
+  const max = Math.max(1, ...days.map(d=>d.views)), W = 110, H = 26, n = days.length;
+  const pts = days.map((d,i)=>`${(2+i*(W-4)/Math.max(1,n-1)).toFixed(1)},${(H-3-d.views/max*(H-6)).toFixed(1)}`).join(" ");
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function tfDayChart(days){
+  const top = Math.max(...days.map(d=>d.views)), pow = Math.pow(10, Math.floor(Math.log10(Math.max(1,top))));
+  const max = Math.max(4, [1,2,4,5,10].map(m=>m*pow).find(m=>m>=top));
+  const n = days.length, step = Math.ceil(n/8);
+  return `<div class="ff-daychart" role="img" aria-label="Page views per day, last ${n} days">
+    <div class="ff-y">${[max,max/2,0].map(v=>`<span>${tfNum(v)}</span>`).join("")}</div>
+    <div class="ff-plot">${days.map((d,i)=>`<div class="ff-col ${i<n*.15?"l":i>n*.85?"r":""}" tabindex="0"><span class="b" style="height:${(d.views/max*100).toFixed(1)}%"></span>${(n-1-i)%step===0?`<span class="x ${(n-1-i)/step%2?"alt":""}">${d.label}</span>`:""}<span class="tip"><b>${d.label}</b><br>${tfNum(d.views)} views<br>${tfNum(d.visitors)} visitors</span></div>`).join("")}</div>
+  </div>`;
+}
+async function tfFetch(sinceIso, newerThan){
+  if(!_cloudReady || !_sb) return { error:"nocloud" };
+  const rows = []; let capped = true;
+  for(let p=0; p<TF_MAX_PAGES; p++){
+    let q = _sb.from(FOOTFALL_TABLE)
+      .select("id,path,referrer,visitor_id,session_id,ts,country,country_code,city,product,user_agent")
+      .eq("site", FOOTFALL_SITE);
+    q = newerThan ? q.gt("id", newerThan) : q.gte("ts", sinceIso);
+    const { data, error } = await q.order("id", { ascending:false }).range(p*TF_PAGE, (p+1)*TF_PAGE-1);
+    if(error) return { error: error.message || String(error) };
+    rows.push(...(data||[]));
+    if(!data || data.length < TF_PAGE){ capped = false; break; }
+  }
+  return { rows, capped };
+}
+function renderTraffic(){
+  const R = _tfRangeDays;
+  document.getElementById("main-content").innerHTML = `
+    <div class="topbar"><div><h2>Traffic</h2><p>Visitors across the ${BRAND} website and every product</p></div>
+      <button class="btn secondary" onclick="tfLoad()">Refresh</button></div>
+    <div class="ff-range">${[7,30,90].map(d=>`<button class="${d===R?"active":""}" onclick="tfSetRange(${d})">Last ${d} days</button>`).join("")}</div>
+    <div id="tf-body"><div class="card"><p class="empty-row">Loading…</p></div></div>
+    <details class="card" style="margin-top:14px;">
+      <summary style="cursor:pointer;font-weight:600;">Setup — stop counting your own visits, or add a product</summary>
+      <p style="font-size:13px;color:var(--muted);margin:12px 0 8px;"><b>Don't count me.</b> Open each link once on every phone and laptop the team uses. That browser is then ignored on that site.</p>
+      <div class="ff-ignore">${TRAFFIC_PROPS.filter(p=>p.url).map(p=>`<a href="${p.url}?thk_ignore=1" target="_blank" rel="noreferrer">${escapeHtml(p.label)}</a>`).join("")}</div>
+      <p style="font-size:13px;color:var(--muted);margin:16px 0 8px;"><b>Tracking code.</b> Paste into the <code>&lt;head&gt;</code> of every page. For a new product, also add it to <code>FOOTFALL_PROPS</code> in this file.</p>
+      ${TRAFFIC_PROPS.map(p=>`<div style="margin-bottom:10px;"><div style="font-size:12px;font-weight:700;margin-bottom:4px;">${escapeHtml(p.label)}</div><div class="ff-snippet">${escapeHtml(tfSnippet(p.id))}</div><button class="btn secondary small" style="margin-top:6px;" onclick="tfCopySnippet('${p.id}')">Copy</button></div>`).join("")}
+    </details>
+  `;
+  tfLoad();
+  if(_tfTimer) clearInterval(_tfTimer);
+  _tfTimer = setInterval(()=>{ if(currentTab==="traffic") tfLoad(true); else { clearInterval(_tfTimer); _tfTimer=null; } }, 30000);
+}
+/* quiet = background refresh: only asks for rows newer than the ones already loaded */
+async function tfLoad(quiet){
+  const seq = ++_tfLoadSeq;
+  const newest = quiet && _tfRows.length ? _tfRows[0].id : null;
+  const res = await tfFetch(tfStartOfDay(_tfRangeDays*2-1).toISOString(), newest);
+  const body = document.getElementById("tf-body");
+  if(!body || seq !== _tfLoadSeq) return;
+  if(res.error){
+    if(newest) return;   // keep showing what we have; the next refresh tries again
+    const missing = /relation|does not exist|find the table|schema cache|not exist|column/i.test(res.error);
+    body.innerHTML = `<div class="card"><p class="empty-row">${res.error==="nocloud" ? "Traffic needs the shared database, which isn't connected in this browser." : missing ? "The <b>thikops_footfall</b> table (or one of its columns) isn't set up yet. Run its SQL from SUPABASE_SETUP.md." : escapeHtml("Couldn't load traffic: " + res.error)}</p></div>`;
+    return;
+  }
+  const fresh = res.rows.filter(r=>!TF_BOT.test(r.user_agent||""));
+  if(newest){ if(!fresh.length) return; }
+  else _tfCapped = res.capped;
+  const seen = new Set();
+  _tfRows = fresh.concat(newest ? _tfRows : []).filter(r=> !seen.has(r.id) && seen.add(r.id));
+  tfRender();
+}
+function tfRender(){
+  const body = document.getElementById("tf-body");
+  if(!body) return;
+  const R = _tfRangeDays, start = tfStartOfDay(R-1), today = tfStartOfDay(0), prevStart = tfStartOfDay(R*2-1);
+  const inCur = r=> new Date(r.ts) >= start, inPrev = r=>{ const t = new Date(r.ts); return t >= prevStart && t < start; };
+  const known = new Set(TRAFFIC_PROPS.map(p=>p.id));
+  const props = TRAFFIC_PROPS.concat([...new Set(_tfRows.map(tfRowProp))].filter(id=>!known.has(id)).map(id=>({ id, label:id })));
+  if(_tfProp!=="__all__" && !props.some(p=>p.id===_tfProp)) _tfProp = "__all__";
+
+  const table = props.map(p=>{
+    const mine = _tfRows.filter(r=>tfRowProp(r)===p.id), cur = mine.filter(inCur), prev = mine.filter(inPrev);
+    return { p, st:tfStats(cur), prev:tfStats(prev), today:cur.filter(r=>new Date(r.ts)>=today).length,
+      src:(tfSessionSources(cur)[0]||[])[0], last:mine[0]&&mine[0].ts, days:tfDayBuckets(cur,R) };
+  }).sort((a,b)=> b.st.visitors-a.st.visitors || b.st.views-a.st.views);
+  const maxVis = Math.max(1, ...table.map(t=>t.st.visitors));
+
+  const picked = _tfProp==="__all__" ? _tfRows : _tfRows.filter(r=>tfRowProp(r)===_tfProp);
+  const rows = picked.filter(inCur), st = tfStats(rows), pv = tfStats(picked.filter(inPrev));
+  const live = tfStats(rows.filter(r=> Date.now()-new Date(r.ts) < 30*60000)).visitors;
+  const all = _tfProp==="__all__", name = all ? "All products" : ffPropLabel(_tfProp);
+
+  const geo = {};
+  rows.forEach(r=>{ const g = geo[r.country||"Unknown"] || (geo[r.country||"Unknown"] = { count:0, code:"", cities:[] }); g.count++; g.code = g.code||r.country_code||""; g.cities.push(r); });
+  const countries = Object.entries(geo).sort((a,b)=>b[1].count-a[1].count);
+  const drill = (_tfCountry && geo[_tfCountry]) ? _tfCountry : (countries[0]||[])[0];
+
+  body.innerHTML = `
+    <div class="ff-prop-tabs">${[{id:"__all__",label:"All products"}].concat(props).map(t=>`<button class="${t.id===_tfProp?"active":""}" onclick="tfSetProp(${tfArg(t.id)})">${escapeHtml(t.label)}</button>`).join("")}</div>
+    ${_tfCapped?`<div class="card"><p class="empty-row">Showing the latest ${tfNum(TF_PAGE*TF_MAX_PAGES)} page views only. Pick a shorter range for complete numbers.</p></div>`:""}
+    <div class="stat-grid">
+      <div class="stat-card accent"><div class="label">Visitors</div><div class="value">${tfNum(st.visitors)}</div>${tfDelta(st.visitors,pv.visitors)}</div>
+      <div class="stat-card"><div class="label">Sessions</div><div class="value">${tfNum(st.sessions)}</div>${tfDelta(st.sessions,pv.sessions)}</div>
+      <div class="stat-card"><div class="label">Page views</div><div class="value">${tfNum(st.views)}</div>${tfDelta(st.views,pv.views)}</div>
+      <div class="stat-card"><div class="label">Views today</div><div class="value">${tfNum(rows.filter(r=>new Date(r.ts)>=today).length)}</div><div class="ff-delta">Since midnight</div></div>
+      <div class="stat-card"><div class="label"><span class="ff-live-dot"></span>Active now</div><div class="value">${tfNum(live)}</div><div class="ff-delta">Visitors in the last 30 min</div></div>
+    </div>
+
+    ${all?`<div class="card ff-scroll">
+      <h3>Product comparison</h3>
+      <table class="ff-products"><thead><tr><th>Product</th><th>Visitors</th><th class="n">Change</th><th class="n">Views</th><th class="n">Today</th><th>Daily trend</th><th>Top source</th><th>Last visit</th></tr></thead><tbody>
+      ${table.map(t=>{ const c = t.prev.visitors ? Math.round((t.st.visitors-t.prev.visitors)/t.prev.visitors*100) : null;
+        return `<tr onclick="tfSetProp(${tfArg(t.p.id)})"><td><b>${escapeHtml(t.p.label)}</b></td>${t.last?`<td><div class="ff-vis"><span class="num">${tfNum(t.st.visitors)}</span><span class="t"><span style="width:${(t.st.visitors/maxVis*100).toFixed(1)}%"></span></span></div></td><td class="n">${c===null?"—":(c>0?"▲ ":c<0?"▼ ":"")+Math.abs(c)+"%"}</td><td class="n">${tfNum(t.st.views)}</td><td class="n">${tfNum(t.today)}</td><td>${tfSpark(t.days)}</td><td>${escapeHtml(t.src||"—")}</td><td style="white-space:nowrap;">${tfAgo(t.last)}</td>`:`<td colspan="7" style="color:var(--muted);">No visits recorded yet</td>`}</tr>`; }).join("")}
+      </tbody></table>
+      <p class="ff-note">Visitors are counted separately for each product, so someone who opens two products counts twice in the total. Known bots are left out.</p>
+    </div>`:""}
+
+    <div class="card"><h3>Page views per day · ${escapeHtml(name)}</h3>${tfDayChart(tfDayBuckets(rows,R))}</div>
+
+    <div class="ff-grid">
+      <div class="card"><h3>Where visits start</h3>${tfBarList(tfSessionSources(rows),8,"sessions")}</div>
+      <div class="card"><h3>Top pages</h3>${tfBarList(tfGroup(rows, r=> (all?ffPropLabel(tfRowProp(r))+"  ":"")+tfPath(r)),8,"views")}</div>
+      <div class="card"><h3>Device</h3>${tfBarList(tfGroup(rows, tfDevice),4,"views")}</div>
+    </div>
+
+    <div class="card"><h3>Country and city</h3>
+      ${countries.length?`<div class="ff-geo-wrap"><div>${countries.slice(0,10).map(([c,g])=>`<div class="ff-country-row ${c===drill?"active":""}" onclick="tfSetCountry(${tfArg(c)})"><span><span class="flag">${tfFlag(g.code)}</span>${escapeHtml(c)}</span><b>${tfNum(g.count)}</b></div>`).join("")}</div>
+      <div><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Views by city in <b>${escapeHtml(drill)}</b></div>${tfBarList(tfGroup(geo[drill].cities, r=>r.city||"Unknown"),10,"views")}</div></div>`:`<p class="empty-row">Nothing yet.</p>`}
+    </div>
+
+    <div class="card ff-scroll"><h3>Recent visits</h3>
+      <table><thead><tr><th>When</th><th>Product</th><th>Page</th><th>Location</th><th>Came from</th><th>Device</th></tr></thead>
+      <tbody>${rows.slice(0,15).map(r=>`<tr><td style="white-space:nowrap;">${fmtDateTime(r.ts)}</td><td>${escapeHtml(ffPropLabel(tfRowProp(r)))}</td><td style="white-space:nowrap;">${escapeHtml(tfPath(r))}</td><td style="white-space:nowrap;">${tfFlag(r.country_code)}${escapeHtml([r.city, r.country].filter(Boolean).join(", ") || "—")}</td><td>${escapeHtml(tfSource(r))}</td><td>${tfDevice(r)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty-row">No visits in this period.</td></tr>`}</tbody></table>
+    </div>
+  `;
 }
 
 /* ================= EMPLOYEE: EMPLOYEES ================= */
