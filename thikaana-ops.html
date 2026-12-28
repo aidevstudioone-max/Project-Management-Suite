@@ -861,9 +861,12 @@ window.__logoFallback = function(img){
   .well{background:var(--well);box-shadow:var(--inset);border-radius:14px;}
   .globe-wrap{position:relative;display:flex;justify-content:center;} .globe-wrap canvas{width:min(100%,290px);aspect-ratio:1;cursor:grab;touch-action:pan-y;} .globe-wrap canvas:active{cursor:grabbing;}
   .geo-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;} .geo-chips button{border:1px solid var(--edge);background:var(--card);box-shadow:2px 2px 6px var(--lo),-2px -2px 6px var(--hi);border-radius:12px;padding:7px 6px;color:var(--text);font-size:15px;font-weight:700;min-width:0;} .geo-chips span{display:block;font-size:11.5px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .geo-chips button.on{box-shadow:var(--inset);} .geo-chips button.on span{color:var(--accent-ink);}
-  .legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:var(--muted);margin-bottom:10px;} .legend span{display:inline-flex;align-items:center;gap:6px;} .legend i,.dotc{width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block;}
-  .area{position:relative;padding:12px 12px 6px;} .area svg{display:block;width:100%;height:210px;} .area .xs{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding-top:6px;}
-  .area .cross{position:absolute;top:12px;height:210px;width:1px;background:var(--text);opacity:.45;pointer-events:none;display:none;} .area .atip{position:absolute;top:18px;background:#10131f;color:#fff;font-size:12px;line-height:1.6;padding:9px 12px;border-radius:12px;pointer-events:none;display:none;z-index:4;min-width:140px;box-shadow:0 10px 30px rgba(0,0,0,.3);} .atip div{display:flex;align-items:center;gap:7px;} .atip div b{margin-left:auto;padding-left:14px;}
+  .dotc{width:9px;height:9px;border-radius:50%;flex-shrink:0;display:inline-block;}
+  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;} .split h4{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--muted);}
+  .rank{display:grid;gap:1px;margin:0 -8px;} .rank button{display:grid;grid-template-columns:96px minmax(0,1fr) 40px 58px;gap:10px;align-items:center;border:none;background:none;color:var(--text);font-size:13px;padding:5px 8px;border-radius:9px;text-align:left;} .rank button:hover{background:var(--well);}
+  .rank .n{font-weight:600;white-space:nowrap;} .rank b{text-align:right;font-size:14px;} .rank .d{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap;} .rank .d.up{color:var(--success);} .rank .d.down{color:var(--danger);} .rank .bar i{background:var(--accent);}
+  .split .ff-col .x.alt{display:none;} .split .ff-y,.split .ff-plot{height:236px;} .split .ff-y{height:250px;}
+  @media(max-width:700px){ .split{grid-template-columns:1fr;gap:22px;} .rank button{grid-template-columns:88px minmax(0,1fr) 34px 54px;gap:8px;} }
   .rings{display:flex;align-items:center;gap:18px;flex-wrap:wrap;} .rings svg{width:150px;height:150px;flex-shrink:0;} .rings ul{list-style:none;margin:0;padding:0;flex:1;min-width:130px;} .rowbtn{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;color:var(--text);padding:7px 8px;border-radius:9px;font-size:13px;text-align:left;} .rowbtn:hover{background:var(--well);} .rowbtn b{margin-left:auto;}
   .heat{display:grid;grid-template-columns:34px repeat(12,minmax(0,1fr));gap:4px;font-size:11.5px;color:var(--muted);align-items:center;} .heat .c{height:22px;border-radius:6px;background:var(--well);position:relative;} .heat .c:hover{outline:2px solid var(--text);} .heat .hx{grid-column:span 3;}
   .bento>.card{display:flex;flex-direction:column;} .bento>.card>.stages{flex:1;align-content:space-between;} .bento>.card>.rings{flex:1;} .heat.tall .c{height:34px;}
@@ -2251,23 +2254,6 @@ function vSpark(vals, color){
 }
 function vKpi(o){ return `<button class="kpi" onclick="${o.go}"><span class="top"><span class="ico" style="color:${o.color}">${o.icon}</span>${o.chip||""}</span><span class="lab">${o.label}</span><span class="val">${o.value}</span><span class="sub">${o.sub||""}</span>${o.spark?vSpark(o.spark,o.color):""}</button>`; }
 function vDelta(cur, prev){ if(!prev) return ""; const p=Math.round((cur-prev)/prev*100); return `<span class="chip ${p>0?"up":p<0?"down":""}">${p>0?"▲ ":p<0?"▼ ":""}${Math.abs(p)}%</span>`; }
-/* stacked bands; series: [{label,color,values}] bottom to top */
-let _areas = {};
-function vArea(series, labels){
-  const id="ar"+(_gid++), W=600,H=210,n=labels.length, tot=labels.map((_,i)=>series.reduce((s,x)=>s+x.values[i],0)), max=Math.max(1,...tot);
-  _areas = { [id]:{ series, labels } };
-  const X=i=>i*W/Math.max(1,n-1), Y=v=>H-v/max*(H-14); let base=labels.map(()=>0), out="";
-  series.forEach(s=>{ const top=base.map((b,i)=>b+s.values[i]); out+=`<path d="M${top.map((v,i)=>X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" L")} L${base.map((v,i)=>X(i).toFixed(1)+" "+Y(v).toFixed(1)).reverse().join(" L")}Z" fill="${s.color}" stroke="var(--well)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`; base=top; });
-  return `<div class="legend">${series.slice().reverse().map(s=>`<span><i style="background:${s.color}"></i>${escapeHtml(s.label)}</span>`).join("")}</div>
-    <div class="area well" id="${id}" onpointermove="vAreaMove(event,'${id}')" onpointerleave="vAreaOut('${id}')"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily page views by product, peak ${max} in a day">${out}</svg><span class="cross"></span><div class="atip"></div><div class="xs">${[0,.25,.5,.75,1].map(f=>`<span>${labels[Math.round(f*(n-1))]}</span>`).join("")}</div></div>`;
-}
-function vAreaMove(e,id){
-  const el=document.getElementById(id), a=_areas[id]; if(!el||!a) return; const w=el.clientWidth-24, n=a.labels.length, i=Math.max(0,Math.min(n-1,Math.round((e.clientX-el.getBoundingClientRect().left-12)/w*(n-1)))), x=12+i*w/Math.max(1,n-1);
-  const c=el.querySelector(".cross"), t=el.querySelector(".atip"); c.style.display=t.style.display="block"; c.style.left=x+"px";
-  t.innerHTML=`<b>${a.labels[i]}</b>`+a.series.slice().reverse().filter(s=>s.values[i]).map(s=>`<div><i class="dotc" style="background:${s.color}"></i>${escapeHtml(s.label)}<b>${s.values[i]}</b></div>`).join("")+`<div>Total<b>${a.series.reduce((s,q)=>s+q.values[i],0)}</b></div>`;
-  t.style.left=(x>el.clientWidth/2 ? x-t.offsetWidth-12 : x+12)+"px";
-}
-function vAreaOut(id){ const el=document.getElementById(id); if(el) el.querySelectorAll(".cross,.atip").forEach(x=>x.style.display="none"); }
 /* items: [{label,value,color,go}], outermost first, each ring = share of the total */
 function vRings(items){
   const total=items.reduce((s,x)=>s+x.value,0)||1;
@@ -2333,12 +2319,10 @@ function dashLoad(){
 }
 function hourGreeting(){ const h=new Date().getHours(); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; }
 function monthKeys(n){ const out=[], d=new Date(); d.setDate(1); for(let i=n-1;i>=0;i--){ const m=new Date(d.getFullYear(),d.getMonth()-i,1); out.push(m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")); } return out; }
-function productBands(rows, days){
-  const by={}; rows.forEach(r=>{ const k=ffRowProp(r); (by[k]=by[k]||[]).push(r); });
-  const top=Object.keys(by).sort((a,b)=>by[b].length-by[a].length).slice(0,by&&Object.keys(by).length>6?5:6), order=FOOTFALL_PROPS.map(p=>p.id), show=top.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  const bands=show.map((k,i)=>({ label:ffPropLabel(k), color:`var(--c${i+1})`, values:tfDayBuckets(by[k],days).map(d=>d.views) })), rest=rows.filter(r=>!show.includes(ffRowProp(r)));
-  if(rest.length) bands.unshift({ label:"Other products", color:"var(--c0)", values:tfDayBuckets(rest,days).map(d=>d.views) });
-  return bands;
+/* every product ranked by page views, with its number, share and change */
+function productRank(cur, prev){
+  const n=(rows,id)=>rows.filter(r=>ffRowProp(r)===id).length, list=TRAFFIC_PROPS.map(p=>({ id:p.id, label:p.label, v:n(cur,p.id), old:n(prev,p.id) })).sort((a,b)=>b.v-a.v), max=Math.max(1,list[0].v), total=cur.length||1;
+  return `<div class="rank">${list.map(p=>{ const d=p.old?Math.round((p.v-p.old)/p.old*100):null; return `<button onclick="_tfProp=${tfArg(p.id)};goToTab('traffic')" title="${escapeHtml(p.label)}: ${p.v} page views, ${Math.round(p.v/total*100)}% of all traffic"><span class="n">${escapeHtml(p.label)}</span><span class="bar"><i style="width:${p.v/max*100}%"></i></span><b>${ffNumber(p.v)}</b><span class="d ${d>0?"up":d<0?"down":""}">${d===null?(p.v?"New":"–"):d===0?"0%":(d>0?"▲ ":"▼ ")+Math.abs(d)+"%"}</span></button>`; }).join("")}</div>`;
 }
 function renderDashboard(){
   const get=k=>loadKey(k)||[], clients=get("clients"), tickets=get("tickets"), expenses=get("expenses"), meetings=get("meetings"), vault=get("vault"), audit=get("audit"), s=getSession();
@@ -2363,7 +2347,7 @@ function renderDashboard(){
       <div class="card s4" id="dash-traffic"><div class="ch"><div><h3>Visitors around the world</h3><p>Last 30 days, by country</p></div><span class="chip ${live?"up":""}"><i></i>${live} now</span></div>${vGlobe(cur)}</div>
       <div class="card s3"><div class="ch"><div><h3>Ticket pipeline</h3><p>Choose a stage to open it</p></div><span class="big">${tickets.length} total</span></div><div class="stages">${TICKET_STATUSES.map((x,i)=>`<button class="stage" style="grid-template-columns:1fr 24px;gap:5px 8px" onclick="goToTicketsFiltered({status:'${x}'})"><span>${x}</span><b>${stCount[i]}</b><span class="bar" style="grid-column:1/-1"><i style="width:${stCount[i]/stMax*100}%;background:var(${stCol[i]})"></i></span></button>`).join("")}</div></div>
 
-      <div class="card s8"><div class="ch"><div><h3>Traffic by product</h3><p>Page views per day, last 30 days</p></div><span class="big">${ffNumber(st.views)} views</span></div>${cur.length?vArea(productBands(cur,30),days.map(d=>d.label)):`<p class="blank">${wait}</p>`}</div>
+      <div class="card s8"><div class="ch"><div><h3>Traffic by product</h3><p>Page views, last 30 days compared with the 30 before</p></div><span class="big">${ffNumber(st.views)} views</span></div>${cur.length?`<div class="split"><div><h4>Which products</h4>${productRank(cur,prev)}</div><div><h4>Day by day, all products</h4>${tfDayChart(days)}</div></div>`:`<p class="blank">${wait}</p>`}</div>
       <div class="card s4"><div class="ch"><div><h3>Best time to reach people</h3><p>When visitors browse, last 30 days</p></div></div>${cur.length?heat.html+`<p style="margin:14px 0 0;font-size:13px;color:var(--muted);">Busiest: <b style="color:var(--text)">${heat.best}</b></p>`:`<p class="blank">${wait}</p>`}</div>
 
       <div class="card s4"><div class="ch"><div><h3>Open tickets by priority</h3><p>Share of everything still open</p></div></div>${vRings([["Urgent","--c6"],["High","--c2"],["Medium","--c1"],["Low","--c0"]].map(([p,c])=>({ label:p, value:open.filter(t=>t.priority===p).length, color:`var(${c})`, go:`goToTicketsFiltered({priority:'${p}'})` })))}</div>
