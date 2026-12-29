@@ -2281,7 +2281,7 @@ function vHeat(rows, tall){
 /* ---- globe: satellite Earth (WebGL) + country borders and visitor markers on top.
    Files in /geo: earth.webp (NASA Blue Marble), world.json and states/XX.json (Natural Earth
    borders, India's official map; cities from GeoNames). Loaded only when needed. ---- */
-const GEO_BASE = location.origin + (/github\.io$/i.test(location.hostname) ? "/Project-Management-Suite" : "") + "/geo/", GEO_V = "?v=20261229";
+const GEO_BASE = location.origin + (/github\.io$/i.test(location.hostname) ? "/Project-Management-Suite" : "") + "/geo/", GEO_V = "?v=20261229b";
 const RAD = Math.PI/180;
 let _geoWorld = null, _geoWorldP = null, _geoStates = {}, _earth = null, _globeRaf = 0, _globeView = null, _globeRows = [], _globeNote = "", _geoOpenTimer = 0;
 function geoWorld(){
@@ -2394,7 +2394,7 @@ let _geoSel = null;   // { cc, open } while the country window is showing
 function geoNorm(s){ return String(s||"").replace(/ı/g,"i").replace(/[łŁ]/g,"l").replace(/[øØ]/g,"o").replace(/ß/g,"ss").replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
 /* state recorded with the visit if there is one, otherwise worked out from the city */
 function geoStateOf(D, r){
-  if(r.region){ const n=geoNorm(r.region), k={ orissa:"odisha", "national capital territory of delhi":"delhi", pondicherry:"puducherry", uttaranchal:"uttarakhand", "washington d c":"district of columbia" }[n]||n; let i=D.s.findIndex(s=>geoNorm(s[0])===k); if(i<0) i=D.s.findIndex(s=>{ const m=geoNorm(s[0]); return k.length>3 && m.length>3 && (m.startsWith(k+" ")||k.startsWith(m+" ")||k.endsWith(" "+m)); }); if(i>=0) return i; }
+  if(r.region){ const n=geoNorm(r.region), k={ orissa:"odisha", "national capital territory of delhi":"delhi", pondicherry:"puducherry", uttaranchal:"uttarakhand", "district of columbia":"washington d c" }[n]||n; let i=D.s.findIndex(s=>geoNorm(s[0])===k); if(i<0) i=D.s.findIndex(s=>{ const m=geoNorm(s[0]); return k.length>3 && m.length>3 && (m.startsWith(k+" ")||k.startsWith(m+" ")||k.endsWith(" "+m)); }); if(i>=0) return i; }
   const c=D.c[geoNorm(r.city)]; if(c) return c[0];
   if(D.s.length===1) return 0;
   return r.region ? "r:"+r.region : -1;
@@ -2433,7 +2433,7 @@ function geoToggle(i, open){
 let _dash = { rows:null, at:0, error:false };
 function dashLoad(){
   if(Date.now()-_dash.at < 60000) return; _dash.at=Date.now();
-  tfFetch(tfStartOfDay(59).toISOString()).then(r=>{ _dash.error=!!r.error; if(!r.error) _dash.rows=r.rows.filter(x=>!TF_BOT.test(x.user_agent||"")); if(currentTab==="dashboard" && !_viewAs && document.getElementById("dash-traffic")) renderDashboard(); });
+  tfFetch(tfStartOfDay(59).toISOString()).then(r=>{ _dash.error=!!r.error; if(!r.error) _dash.rows=tfMark(r.rows).filter(x=>!x.auto); if(currentTab==="dashboard" && !_viewAs && document.getElementById("dash-traffic")) renderDashboard(); });
 }
 function hourGreeting(){ const h=new Date().getHours(); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; }
 function monthKeys(n){ const out=[], d=new Date(); d.setDate(1); for(let i=n-1;i>=0;i--){ const m=new Date(d.getFullYear(),d.getMonth()-i,1); out.push(m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")); } return out; }
@@ -2457,7 +2457,7 @@ function renderDashboard(){
     <div class="topbar"><div><h2>${hourGreeting()}, ${escapeHtml(me)}</h2><p>${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}. ${open.length} open ticket${open.length===1?"":"s"}${urgent?`, ${urgent} urgent`:""}.</p></div></div>
     <div class="bento">
       <div class="kpis s5">
-        ${vKpi({ label:"Visitors, 30 days", value:_dash.rows?ffNumber(st.visitors):"…", sub:"website and products", chip:vDelta(st.visitors,sp.visitors), icon:ICONS.footfall, color:"var(--c1)", go:"goToTab('traffic')", spark:days.map(d=>d.visitors) })}
+        ${vKpi({ label:"Visitors, 30 days", value:_dash.rows?ffNumber(st.visitors):"…", sub:"automated visits left out", chip:vDelta(st.visitors,sp.visitors), icon:ICONS.footfall, color:"var(--c1)", go:"goToTab('traffic')", spark:days.map(d=>d.visitors) })}
         ${vKpi({ label:"Open tickets", value:open.length, sub:`${urgent} urgent`, chip:urgent?`<span class="chip down">Urgent</span>`:"", icon:ICONS.tickets, color:"var(--c6)", go:"goToTicketsFiltered({openOnly:true})", spark:tfLastDays(tickets,"createdAt",30) })}
         ${vKpi({ label:"Spent this month", value:fmtMoney(spend[5]), sub:"last 6 months", chip:"", icon:ICONS.expenses, color:"var(--c2)", go:"goToTab('expenses')", spark:spend })}
         ${vKpi({ label:"Meetings this month", value:met[5], sub:"last 6 months", chip:"", icon:ICONS.meetings, color:"var(--c4)", go:"goToTab('meetings')", spark:met })}
@@ -3236,11 +3236,11 @@ async function ffFetch(days){
   if(!_cloudReady || !_sb) return { error:"nocloud" };
   const since = new Date(Date.now() - days*86400000).toISOString();
   const { data, error } = await _sb.from(FOOTFALL_TABLE)
-    .select("path,referrer,visitor_id,session_id,ts,country,country_code,city,product")
+    .select("path,referrer,visitor_id,session_id,ts,country,country_code,city,product,user_agent")
     .eq("site", FOOTFALL_SITE).gte("ts", since)
     .order("ts", { ascending:false }).limit(20000);
   if(error) return { error: error.message || String(error) };
-  return { rows: data || [] };
+  return { rows: tfMark(data || []).filter(r=>!r.auto) };
 }
 function renderFootfall(){
   const R = _ffRangeDays;
@@ -3395,10 +3395,29 @@ function ffRender(){
 let _tfRangeDays = 30, _tfTimer = null;
 let _tfProp = "__all__";     // product filter: "__all__" | "" (website) | product id
 let _tfCountry = null;       // drill-down: country name or null
-let _tfRows = [];            // rows for the chosen range AND the equal range before it, newest first
+let _tfAll = [];             // everything loaded, automated visits included
+let _tfRows = [];            // people only: rows for the chosen range AND the equal range before it, newest first
 let _tfCapped = false, _tfLoadSeq = 0, _tfNoRegion = false;   // _tfNoRegion: the "region" column is not in the database yet
 const TF_PAGE = 1000, TF_MAX_PAGES = 60;   // Supabase returns at most 1000 rows per request
 const TF_BOT = /bot\b|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|preview/i;
+/* Sorts visits into people and automated ones. Nothing is deleted: automated rows keep a label
+   in r.auto and are listed separately on the Traffic page. Pass every loaded row at once, because
+   Google's speed test is recognised as a pair (test phone + test computer, same page and minute). */
+function tfMark(rows){
+  const tests = rows.filter(r=>/moto g power \(2022\)/i.test(r.user_agent||"")).map(r=>[tfRowProp(r), r.city||"", +new Date(r.ts)]);
+  rows.forEach(r=>{
+    const u = r.user_agent||"", v = /Chrome\/(\d+)\.0\.(\d+)/.exec(u), desk = !/mobile|android/i.test(u);
+    r.auto = /claude-agent|claude-user/i.test(u) ? "Claude checking your sites"
+      : /moto g power \(2022\)/i.test(u) || (/Macintosh.*Chrome/.test(u) && tests.some(t=>t[0]===tfRowProp(r) && t[1]===(r.city||"") && Math.abs(t[2]-new Date(r.ts))<60000)) ? "Google speed test (PageSpeed)"
+      : TF_BOT.test(u) ? "Search engines and other named bots"
+      : /lightpanda|phantomjs|puppeteer|playwright|selenium|python-|curl\/|wget|go-http|node-fetch|axios/i.test(u) ? "Scripts and hidden browsers"
+      : desk && v && (+v[1]<100 || (+v[1]>=110 && v[2]!=="0")) ? "Fake or very old browser"
+      : desk && /X11; Linux/.test(u) && r.country_code==="US" && !r.referrer && TF_DC.test(r.city||"") ? "Data centre computers"
+      : "";
+  });
+  return rows;
+}
+const TF_DC = /^(washington|ashburn|boydton|boardman|portland|the dalles|council bluffs|san jose|santa clara|elk grove|quincy|kane|columbus|dallas)$/i;
 const TRAFFIC_PROPS = FOOTFALL_PROPS.filter(p=>p.url);
 function tfSnippet(id){ return `<script defer src="https://portal.thikaana.co/track.js" data-site="${FOOTFALL_SITE}"${id?` data-product="${id}"`:""}><\/script>`; }
 function tfSetRange(d){ _tfRangeDays = d; _tfCountry = null; renderTraffic(); }
@@ -3524,7 +3543,7 @@ function renderTraffic(){
 /* quiet = background refresh: only asks for rows newer than the ones already loaded */
 async function tfLoad(quiet){
   const seq = ++_tfLoadSeq;
-  const newest = quiet && _tfRows.length ? _tfRows[0].id : null;
+  const newest = quiet && _tfAll.length ? _tfAll[0].id : null;
   const res = await tfFetch(tfStartOfDay(_tfRangeDays*2-1).toISOString(), newest);
   const body = document.getElementById("tf-body");
   if(!body || seq !== _tfLoadSeq) return;
@@ -3534,11 +3553,12 @@ async function tfLoad(quiet){
     body.innerHTML = `<div class="card"><p class="empty-row">${res.error==="nocloud" ? "Traffic needs the shared database, which isn't connected in this browser." : missing ? "The <b>thikops_footfall</b> table (or one of its columns) isn't set up yet. Run its SQL from SUPABASE_SETUP.md." : escapeHtml("Couldn't load traffic: " + res.error)}</p></div>`;
     return;
   }
-  const fresh = res.rows.filter(r=>!TF_BOT.test(r.user_agent||""));
+  const fresh = res.rows;
   if(newest){ if(!fresh.length) return; }
   else _tfCapped = res.capped;
   const seen = new Set();
-  _tfRows = fresh.concat(newest ? _tfRows : []).filter(r=> !seen.has(r.id) && seen.add(r.id));
+  _tfAll = tfMark(fresh.concat(newest ? _tfAll : []).filter(r=> !seen.has(r.id) && seen.add(r.id)));
+  _tfRows = _tfAll.filter(r=>!r.auto);
   tfRender();
 }
 function tfRender(){
@@ -3584,7 +3604,7 @@ function tfRender(){
       ${table.map(t=>{ const c = t.prev.visitors ? Math.round((t.st.visitors-t.prev.visitors)/t.prev.visitors*100) : null;
         return `<tr onclick="tfSetProp(${tfArg(t.p.id)})"><td><b>${escapeHtml(t.p.label)}</b></td>${t.last?`<td><div class="ff-vis"><span class="num">${tfNum(t.st.visitors)}</span><span class="t"><span style="width:${(t.st.visitors/maxVis*100).toFixed(1)}%"></span></span></div></td><td class="n">${c===null?"—":(c>0?"▲ ":c<0?"▼ ":"")+Math.abs(c)+"%"}</td><td class="n">${tfNum(t.st.views)}</td><td class="n">${tfNum(t.today)}</td><td>${tfSpark(t.days)}</td><td>${escapeHtml(t.src||"—")}</td><td style="white-space:nowrap;">${tfAgo(t.last)}</td>`:`<td colspan="7" style="color:var(--muted);">No visits recorded yet</td>`}</tr>`; }).join("")}
       </tbody></table>
-      <p class="ff-note">Visitors are counted separately for each product, so someone who opens two products counts twice in the total. Known bots are left out.</p>
+      <p class="ff-note">Visitors are counted separately for each product, so someone who opens two products counts twice in the total. Automated visits are left out.</p>
     </div>`:""}
 
     <div class="card"><h3>Page views per day · ${escapeHtml(name)}</h3>${tfDayChart(tfDayBuckets(rows,R))}</div>
@@ -3602,6 +3622,10 @@ function tfRender(){
       ${countries.length?`<div class="ff-geo-wrap"><div>${countries.slice(0,10).map(([c,g])=>`<div class="ff-country-row ${c===drill?"active":""}" onclick="tfSetCountry(${tfArg(c)})"><span><span class="flag">${tfFlag(g.code)}</span>${escapeHtml(c)}</span><b>${tfNum(g.count)}</b></div>`).join("")}</div>
       <div><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Views by city in <b>${escapeHtml(drill)}</b>${/^[A-Za-z]{2}$/.test(geo[drill].code)?` <button class="icon-btn" style="margin-left:8px" onclick="geoOpen('${geo[drill].code.toUpperCase()}')">See states</button>`:""}</div>${tfBarList(tfGroup(geo[drill].cities, r=>r.city||"Unknown"),10,"views")}</div></div>`:`<p class="empty-row">Nothing yet.</p>`}
     </div>
+
+    ${(()=>{ const m = {}; _tfAll.filter(r=>r.auto && inCur(r) && (all || tfRowProp(r)===_tfProp)).forEach(r=>{ const g = m[r.auto]||(m[r.auto]={ v:new Set(), n:0, last:r.ts, p:{} }); g.n++; g.v.add(tfRowProp(r)+"|"+r.visitor_id); const c=[r.city,r.country].filter(Boolean).join(", ")||"Unknown"; g.p[c]=(g.p[c]||0)+1; });
+      const L = Object.entries(m).sort((a,b)=>b[1].v.size-a[1].v.size); if(!L.length) return "";
+      return `<div class="card ff-scroll"><h3>Likely automated visits</h3><p class="ff-note" style="margin:0 0 12px">Not counted in any number on this page. Kept here so you can check them.</p><table><thead><tr><th>What it is</th><th>Visitors</th><th>Views</th><th>Mostly from</th><th>Last seen</th></tr></thead><tbody>${L.map(([k,g])=>`<tr><td><b>${escapeHtml(k)}</b></td><td>${tfNum(g.v.size)}</td><td>${tfNum(g.n)}</td><td>${escapeHtml(Object.entries(g.p).sort((a,b)=>b[1]-a[1])[0][0])}</td><td style="white-space:nowrap;">${tfAgo(g.last)}</td></tr>`).join("")}</tbody></table></div>`; })()}
 
     <div class="card ff-scroll"><h3>Recent visits</h3>
       <table><thead><tr><th>When</th><th>Product</th><th>Page</th><th>Location</th><th>Came from</th><th>Device</th></tr></thead>
