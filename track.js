@@ -5,7 +5,7 @@
    - data-site   groups everything under one property in Footfall (keep it "thikaana.co").
    - data-product (optional) marks this as a product rather than the marketing site.
    Writes one row per page view into the Supabase `thikops_footfall` table, including
-   country + city looked up from the visitor's IP. The anon key below is publishable
+   country + state + city looked up from the visitor's IP. The anon key below is publishable
    (Row Level Security allows anon INSERT only). */
 (function () {
   var SB_URL = "https://vdxojmbcridrxkphewkl.supabase.co";
@@ -65,8 +65,14 @@
     };
 
     function send(extra) {
-      var payload = JSON.stringify(Object.assign({}, base, extra || {}));
-      fetch(SB_URL + "/rest/v1/thikops_footfall", {
+      var row = Object.assign({}, base, extra || {});
+      // Until the "region" column exists the database refuses the row, so send it again without it.
+      post(row).then(function (r) {
+        if (r && r.status === 400 && "region" in row) { delete row.region; return post(row); }
+      }).catch(function () {});
+    }
+    function post(row) {
+      return fetch(SB_URL + "/rest/v1/thikops_footfall", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,10 +80,10 @@
           "Authorization": "Bearer " + SB_KEY,
           "Prefer": "return=minimal"
         },
-        body: payload,
+        body: JSON.stringify(row),
         keepalive: true,
         mode: "cors"
-      }).catch(function () {});
+      });
     }
 
     /* One geo lookup per visitor per day, cached so we don't hammer the free API. */
@@ -86,7 +92,7 @@
       var raw = localStorage.getItem("thk_geo");
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && (Date.now() - parsed.at) < 86400000) geo = parsed.v;
+        if (parsed && (Date.now() - parsed.at) < 86400000 && parsed.v && "region" in parsed.v) geo = parsed.v;
       }
     } catch (e) {}
 
@@ -104,13 +110,14 @@
       };
       // fail-safe: never hold the beacon more than 1.2s
       setTimeout(function () { finish(null); }, 1200);
-      fetch("https://ipwho.is/?fields=success,country,country_code,city", { mode: "cors" })
+      fetch("https://ipwho.is/?fields=success,country,country_code,region,city", { mode: "cors" })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.success !== false) {
             finish({
               country: d.country || null,
               country_code: d.country_code || null,
+              region: d.region || null,
               city: d.city || null
             });
           } else { finish(null); }

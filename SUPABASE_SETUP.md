@@ -60,6 +60,7 @@ create table public.thikops_footfall (
   user_agent   text,
   country      text,          -- from the visitor's IP (ipwho.is)
   country_code text,
+  region       text,          -- state or region
   city         text,
   ts           timestamptz not null default now()
 );
@@ -83,6 +84,7 @@ alter table public.thikops_footfall
   add column if not exists product      text,
   add column if not exists country      text,
   add column if not exists country_code text,
+  add column if not exists region       text,
   add column if not exists city         text;
 ```
 
